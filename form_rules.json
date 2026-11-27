@@ -1,0 +1,1771 @@
+{
+ "version": "1.0.0",
+ "last_verified": "2026-11-27",
+ "disclaimer": "Rules change; confirm on the official portal",
+ "allow_hosts": [
+  "voters.eci.gov.in",
+  "onlineservices.proteantech.in",
+  "www.pan.utiitsl.com",
+  "www.passportindia.gov.in",
+  "portal2.passportindia.gov.in",
+  "sarathi.parivahan.gov.in",
+  "parivahan.gov.in",
+  "nfsa.gov.in",
+  "nsap.nic.in",
+  "web.umang.gov.in"
+ ],
+ "mock_safe_posts": [
+  "/mock-portal/api/send-otp",
+  "/mock-portal/api/verify",
+  "/mock-portal/api/gate",
+  "/mock-portal/api/upload",
+  "/mock-portal/api/preview"
+ ],
+ "portal": {
+  "phone": {
+   "label": [
+    "Mobile Number",
+    "Mobile No",
+    "Mobile"
+   ],
+   "placeholder": [
+    "Mobile Number",
+    "Enter Mobile Number"
+   ],
+   "name": [
+    "phone",
+    "mobile",
+    "mobileNo"
+   ],
+   "id": [
+    "phone",
+    "mobile"
+   ],
+   "css": [
+    "input[type=tel]"
+   ]
+  },
+  "captcha_input": {
+   "label": [
+    "Captcha",
+    "Enter Captcha"
+   ],
+   "placeholder": [
+    "Captcha",
+    "Enter Captcha"
+   ],
+   "name": [
+    "captcha"
+   ],
+   "id": [
+    "captcha"
+   ],
+   "css": [
+    "input[name*=captcha i]"
+   ]
+  },
+  "captcha_image": {
+   "css": [
+    "img[alt*=captcha i]",
+    "img[id*=captcha i]",
+    "canvas[id*=captcha i]"
+   ]
+  },
+  "send_otp": {
+   "css": [
+    "#send-otp",
+    "button:has-text('Send OTP')",
+    "button:has-text('Get OTP')",
+    "input[value*='OTP' i][type=button]"
+   ]
+  },
+  "otp": {
+   "label": [
+    "OTP",
+    "Enter OTP"
+   ],
+   "placeholder": [
+    "OTP",
+    "Enter OTP"
+   ],
+   "name": [
+    "otp"
+   ],
+   "id": [
+    "otp"
+   ],
+   "css": [
+    "input[autocomplete=one-time-code]"
+   ]
+  },
+  "verify_otp": {
+   "css": [
+    "#verify-otp",
+    "button:has-text('Verify')",
+    "button:has-text('Login')"
+   ]
+  },
+  "logged_in": {
+   "css": [
+    "[data-portal-state='form']"
+   ]
+  },
+  "expired": {
+   "css": [
+    "[data-portal-state='expired']",
+    "text=/session (has )?(expired|timed out)/i",
+    "text=/please (log ?in|sign ?in) again/i"
+   ]
+  },
+  "error": {
+   "css": [
+    "[role=alert]:not(:empty)",
+    ".error-message:not(:empty)"
+   ]
+  },
+  "popup_close": {
+   "css": [
+    "[data-popup-close]",
+    "[role=dialog] button[aria-label*=close i]",
+    ".modal.show button.close"
+   ]
+  },
+  "gate": {
+   "css": [
+    "#verify-gate"
+   ]
+  },
+  "file": {
+   "css": [
+    "input[type=file]"
+   ]
+  },
+  "upload_ok": {
+   "css": [
+    "[data-upload='ok']"
+   ]
+  },
+  "preview": {
+   "css": [
+    "#preview",
+    "button:text-is('Preview')"
+   ]
+  },
+  "preview_ready": {
+   "css": [
+    "[data-portal-state='preview']"
+   ]
+  },
+  "submit": {
+   "css": [
+    "[data-final-submit]",
+    "button:has-text('Final Submit')"
+   ]
+  },
+  "ack": {
+   "css": [
+    "[data-ack]"
+   ]
+  }
+ },
+ "fields": {
+  "state": {
+   "type": "select",
+   "label": {
+    "en": "State",
+    "hi": "राज्य",
+    "te": "రాష్ట్రం",
+    "ta": "மாநிலம்"
+   },
+   "selectors": {
+    "label": [
+     "State",
+     "State/UT"
+    ],
+    "placeholder": [
+     "State",
+     "State/UT"
+    ],
+    "name": [
+     "state"
+    ],
+    "id": [
+     "state"
+    ],
+    "css": [
+     "[data-field='state']"
+    ]
+   },
+   "options": "states"
+  },
+  "district": {
+   "type": "select",
+   "label": {
+    "en": "District",
+    "hi": "ज़िला",
+    "te": "జిల్లా",
+    "ta": "மாவட்டம்"
+   },
+   "selectors": {
+    "label": [
+     "District"
+    ],
+    "placeholder": [
+     "District"
+    ],
+    "name": [
+     "district"
+    ],
+    "id": [
+     "district"
+    ],
+    "css": [
+     "[data-field='district']"
+    ]
+   },
+   "options": "districts"
+  },
+  "assembly": {
+   "type": "select",
+   "label": {
+    "en": "Assembly constituency",
+    "hi": "विधानसभा क्षेत्र",
+    "te": "అసెంబ్లీ నియోజకవర్గం",
+    "ta": "சட்டமன்றத் தொகுதி"
+   },
+   "selectors": {
+    "label": [
+     "Assembly Constituency",
+     "Assembly"
+    ],
+    "placeholder": [
+     "Assembly Constituency",
+     "Assembly"
+    ],
+    "name": [
+     "assembly"
+    ],
+    "id": [
+     "assembly"
+    ],
+    "css": [
+     "[data-field='assembly']"
+    ]
+   },
+   "options": "assemblies"
+  },
+  "name": {
+   "type": "name",
+   "label": {
+    "en": "Full name (English letters)",
+    "hi": "पूरा नाम (अंग्रेज़ी अक्षरों में)",
+    "te": "పూర్తి పేరు (ఇంగ్లీష్ అక్షరాల్లో)",
+    "ta": "முழுப் பெயர் (ஆங்கில எழுத்துகளில்)"
+   },
+   "selectors": {
+    "label": [
+     "Full Name",
+     "Applicant Name",
+     "Name of Applicant"
+    ],
+    "placeholder": [
+     "Full Name",
+     "Applicant Name",
+     "Name of Applicant"
+    ],
+    "name": [
+     "name"
+    ],
+    "id": [
+     "name"
+    ],
+    "css": [
+     "[data-field='name']"
+    ]
+   },
+   "profile": true
+  },
+  "relative_name": {
+   "type": "name",
+   "label": {
+    "en": "Father, mother or spouse name",
+    "hi": "पिता, माता या पति/पत्नी का नाम",
+    "te": "తండ్రి, తల్లి లేదా జీవిత భాగస్వామి పేరు",
+    "ta": "தந்தை, தாய் அல்லது துணைவர் பெயர்"
+   },
+   "selectors": {
+    "label": [
+     "Relative Name",
+     "Father/Mother/Spouse Name",
+     "Father's Name"
+    ],
+    "placeholder": [
+     "Relative Name",
+     "Father/Mother/Spouse Name",
+     "Father's Name"
+    ],
+    "name": [
+     "relative_name"
+    ],
+    "id": [
+     "relative_name"
+    ],
+    "css": [
+     "[data-field='relative_name']"
+    ]
+   },
+   "profile": true
+  },
+  "dob": {
+   "type": "date",
+   "label": {
+    "en": "Date of birth",
+    "hi": "जन्म तारीख",
+    "te": "పుట్టిన తేదీ",
+    "ta": "பிறந்த தேதி"
+   },
+   "selectors": {
+    "label": [
+     "Date of Birth",
+     "DOB"
+    ],
+    "placeholder": [
+     "Date of Birth",
+     "DOB"
+    ],
+    "name": [
+     "dob"
+    ],
+    "id": [
+     "dob"
+    ],
+    "css": [
+     "[data-field='dob']"
+    ]
+   },
+   "profile": true
+  },
+  "gender": {
+   "type": "select",
+   "label": {
+    "en": "Gender",
+    "hi": "लिंग",
+    "te": "లింగం",
+    "ta": "பாலினம்"
+   },
+   "selectors": {
+    "label": [
+     "Gender"
+    ],
+    "placeholder": [
+     "Gender"
+    ],
+    "name": [
+     "gender"
+    ],
+    "id": [
+     "gender"
+    ],
+    "css": [
+     "[data-field='gender']"
+    ]
+   },
+   "options": "genders"
+  },
+  "address": {
+   "type": "text",
+   "label": {
+    "en": "Full address with PIN code",
+    "hi": "पिन कोड सहित पूरा पता",
+    "te": "పిన్ కోడ్‌తో పూర్తి చిరునామా",
+    "ta": "அஞ்சல் குறியீட்டுடன் முழு முகவரி"
+   },
+   "selectors": {
+    "label": [
+     "Address",
+     "Residential Address"
+    ],
+    "placeholder": [
+     "Address",
+     "Residential Address"
+    ],
+    "name": [
+     "address"
+    ],
+    "id": [
+     "address"
+    ],
+    "css": [
+     "[data-field='address']"
+    ]
+   },
+   "profile": true
+  },
+  "change": {
+   "type": "text",
+   "label": {
+    "en": "What needs to change or where have you moved?",
+    "hi": "क्या बदलना है या आप कहाँ गए हैं?",
+    "te": "ఏం మార్చాలి లేదా ఎక్కడికి మారారు?",
+    "ta": "என்ன மாற்ற வேண்டும் அல்லது எங்கு குடிபெயர்ந்தீர்கள்?"
+   },
+   "selectors": {
+    "label": [
+     "Details of Change",
+     "Correction Details"
+    ],
+    "placeholder": [
+     "Details of Change",
+     "Correction Details"
+    ],
+    "name": [
+     "change"
+    ],
+    "id": [
+     "change"
+    ],
+    "css": [
+     "[data-field='change']"
+    ]
+   }
+  },
+  "aadhaar": {
+   "type": "aadhaar",
+   "label": {
+    "en": "Aadhaar number",
+    "hi": "आधार संख्या",
+    "te": "ఆధార్ సంఖ్య",
+    "ta": "ஆதார் எண்"
+   },
+   "selectors": {
+    "label": [
+     "Aadhaar Number",
+     "Aadhaar"
+    ],
+    "placeholder": [
+     "Aadhaar Number",
+     "Aadhaar"
+    ],
+    "name": [
+     "aadhaar"
+    ],
+    "id": [
+     "aadhaar"
+    ],
+    "css": [
+     "[data-field='aadhaar']"
+    ]
+   },
+   "sensitive": true
+  },
+  "epic": {
+   "type": "epic",
+   "label": {
+    "en": "Voter ID (EPIC) number",
+    "hi": "वोटर आईडी (EPIC) संख्या",
+    "te": "ఓటరు ఐడి (EPIC) సంఖ్య",
+    "ta": "வாக்காளர் அடையாள (EPIC) எண்"
+   },
+   "selectors": {
+    "label": [
+     "EPIC Number",
+     "Voter ID Number"
+    ],
+    "placeholder": [
+     "EPIC Number",
+     "Voter ID Number"
+    ],
+    "name": [
+     "epic"
+    ],
+    "id": [
+     "epic"
+    ],
+    "css": [
+     "[data-field='epic']"
+    ]
+   },
+   "sensitive": true
+  },
+  "pan": {
+   "type": "pan",
+   "label": {
+    "en": "PAN number",
+    "hi": "पैन संख्या",
+    "te": "పాన్ సంఖ్య",
+    "ta": "பான் எண்"
+   },
+   "selectors": {
+    "label": [
+     "PAN Number",
+     "PAN"
+    ],
+    "placeholder": [
+     "PAN Number",
+     "PAN"
+    ],
+    "name": [
+     "pan"
+    ],
+    "id": [
+     "pan"
+    ],
+    "css": [
+     "[data-field='pan']"
+    ]
+   },
+   "sensitive": true
+  },
+  "bank_account": {
+   "type": "bank",
+   "label": {
+    "en": "Bank account number",
+    "hi": "बैंक खाता संख्या",
+    "te": "బ్యాంక్ ఖాతా సంఖ్య",
+    "ta": "வங்கிக் கணக்கு எண்"
+   },
+   "selectors": {
+    "label": [
+     "Bank Account Number",
+     "Account Number"
+    ],
+    "placeholder": [
+     "Bank Account Number",
+     "Account Number"
+    ],
+    "name": [
+     "bank_account"
+    ],
+    "id": [
+     "bank_account"
+    ],
+    "css": [
+     "[data-field='bank_account']"
+    ]
+   },
+   "sensitive": true
+  },
+  "ifsc": {
+   "type": "ifsc",
+   "label": {
+    "en": "Bank IFSC code",
+    "hi": "बैंक IFSC कोड",
+    "te": "బ్యాంక్ IFSC కోడ్",
+    "ta": "வங்கி IFSC குறியீடு"
+   },
+   "selectors": {
+    "label": [
+     "IFSC Code",
+     "IFSC"
+    ],
+    "placeholder": [
+     "IFSC Code",
+     "IFSC"
+    ],
+    "name": [
+     "ifsc"
+    ],
+    "id": [
+     "ifsc"
+    ],
+    "css": [
+     "[data-field='ifsc']"
+    ]
+   },
+   "sensitive": true
+  }
+ },
+ "forms": {
+  "voter6": {
+   "title": {
+    "en": "Voter ID: new registration (Form 6)",
+    "hi": "वोटर आईडी: नया पंजीकरण (फ़ॉर्म 6)",
+    "te": "ఓటరు ఐడి: కొత్త నమోదు (ఫారం 6)",
+    "ta": "வாக்காளர் அட்டை: புதிய பதிவு (படிவம் 6)"
+   },
+   "live_url": "https://voters.eci.gov.in/",
+   "fields": [
+    "name",
+    "relative_name",
+    "dob",
+    "gender",
+    "state",
+    "district",
+    "assembly",
+    "address",
+    "aadhaar"
+   ],
+   "voluntary": [
+    "aadhaar"
+   ],
+   "upload": {
+    "max_kb": 2000,
+    "max_dim": 2000,
+    "mime": "image/jpeg"
+   },
+   "note": "",
+   "demo_post_allow": [],
+   "sir": true
+  },
+  "voter8": {
+   "title": {
+    "en": "Voter ID: correction or shifting (Form 8)",
+    "hi": "वोटर आईडी: सुधार या स्थानांतरण (फ़ॉर्म 8)",
+    "te": "ఓటరు ఐడి: సవరణ లేదా మార్పు (ఫారం 8)",
+    "ta": "வாக்காளர் அட்டை: திருத்தம் அல்லது இடமாற்றம் (படிவம் 8)"
+   },
+   "live_url": "https://voters.eci.gov.in/",
+   "fields": [
+    "epic",
+    "name",
+    "state",
+    "district",
+    "assembly",
+    "address",
+    "change",
+    "aadhaar"
+   ],
+   "voluntary": [
+    "aadhaar"
+   ],
+   "upload": {
+    "max_kb": 2000,
+    "max_dim": 2000,
+    "mime": "image/jpeg"
+   },
+   "note": "",
+   "demo_post_allow": [],
+   "sir": true
+  },
+  "voter_info": {
+   "title": {
+    "en": "Voter ID: overseas elector (Form 6A) or objection/deletion (Form 7)",
+    "hi": "वोटर आईडी: प्रवासी मतदाता (फ़ॉर्म 6A) या आपत्ति/नाम हटाना (फ़ॉर्म 7)",
+    "te": "ఓటరు ఐడి: ప్రవాస ఓటరు (ఫారం 6A) లేదా అభ్యంతరం/తొలగింపు (ఫారం 7)",
+    "ta": "வாக்காளர்: வெளிநாட்டு வாக்காளர் (படிவம் 6A) அல்லது ஆட்சேபம்/நீக்கம் (படிவம் 7)"
+   },
+   "info": {
+    "en": "Form 6A is for Indian citizens living abroad who hold no other citizenship. Form 7 is to object to a name or ask for deletion. A false declaration is an offence. This helper does not fill these two; use voters.eci.gov.in or ask your Booth Level Officer.",
+    "hi": "फ़ॉर्म 6A विदेश में रहने वाले उन भारतीय नागरिकों के लिए है जिनके पास दूसरी नागरिकता नहीं है। फ़ॉर्म 7 किसी नाम पर आपत्ति या हटाने के लिए है। झूठी घोषणा अपराध है। यह सहायक इन्हें नहीं भरता; voters.eci.gov.in देखें या अपने BLO से पूछें।",
+    "te": "ఫారం 6A వేరే పౌరసత్వం లేని, విదేశాల్లో ఉన్న భారత పౌరుల కోసం. ఫారం 7 పేరుపై అభ్యంతరం లేదా తొలగింపు కోసం. తప్పుడు ప్రకటన నేరం. ఈ సహాయకుడు వీటిని నింపదు; voters.eci.gov.in చూడండి లేదా మీ BLOని అడగండి.",
+    "ta": "படிவம் 6A வேறு குடியுரிமை இல்லாத, வெளிநாட்டில் வசிக்கும் இந்தியக் குடிமக்களுக்கு. படிவம் 7 பெயருக்கு ஆட்சேபம் அல்லது நீக்கத்துக்கு. பொய் உறுதிமொழி குற்றம். இவ்வுதவியாளர் இவற்றை நிரப்பாது; voters.eci.gov.in பாருங்கள் அல்லது BLO-விடம் கேளுங்கள்."
+   }
+  },
+  "pan": {
+   "title": {
+    "en": "PAN card: new application (Form 93)",
+    "hi": "पैन कार्ड: नया आवेदन (फ़ॉर्म 93)",
+    "te": "పాన్ కార్డు: కొత్త దరఖాస్తు (ఫారం 93)",
+    "ta": "பான் அட்டை: புதிய விண்ணப்பம் (படிவம் 93)"
+   },
+   "live_url": "https://onlineservices.proteantech.in/paam/endUserRegisterContact.html",
+   "fields": [
+    "name",
+    "relative_name",
+    "dob",
+    "gender",
+    "state",
+    "district",
+    "address",
+    "aadhaar"
+   ],
+   "voluntary": [],
+   "upload": {
+    "max_kb": 200,
+    "max_dim": 1600,
+    "mime": "image/jpeg"
+   },
+   "note": "Since 1 April 2026 Indian citizens use Form 93 (earlier Form 49A). Aadhaar is mandatory except for exempted categories. Do not apply if you already have a PAN.",
+   "demo_post_allow": []
+  },
+  "passport": {
+   "title": {
+    "en": "Passport",
+    "hi": "पासपोर्ट",
+    "te": "పాస్‌పోర్ట్",
+    "ta": "பாஸ்போர்ட்"
+   },
+   "live_url": "https://www.passportindia.gov.in/",
+   "fields": [
+    "name",
+    "relative_name",
+    "dob",
+    "gender",
+    "state",
+    "district",
+    "address",
+    "aadhaar"
+   ],
+   "voluntary": [
+    "aadhaar"
+   ],
+   "upload": {
+    "max_kb": 1000,
+    "max_dim": 1800,
+    "mime": "image/jpeg"
+   },
+   "note": "",
+   "demo_post_allow": []
+  },
+  "driving_licence": {
+   "title": {
+    "en": "Driving licence / learner licence",
+    "hi": "ड्राइविंग / लर्नर लाइसेंस",
+    "te": "డ్రైవింగ్ / లెర్నర్ లైసెన్స్",
+    "ta": "ஓட்டுநர் / பழகுநர் உரிமம்"
+   },
+   "live_url": "https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do",
+   "fields": [
+    "name",
+    "relative_name",
+    "dob",
+    "gender",
+    "state",
+    "district",
+    "address",
+    "aadhaar"
+   ],
+   "voluntary": [
+    "aadhaar"
+   ],
+   "upload": {
+    "max_kb": 500,
+    "max_dim": 1600,
+    "mime": "image/jpeg"
+   },
+   "note": "",
+   "demo_post_allow": []
+  },
+  "ration": {
+   "title": {
+    "en": "Ration card",
+    "hi": "राशन कार्ड",
+    "te": "రేషన్ కార్డు",
+    "ta": "ரேஷன் அட்டை"
+   },
+   "live_url": "https://nfsa.gov.in/",
+   "fields": [
+    "name",
+    "relative_name",
+    "dob",
+    "gender",
+    "state",
+    "district",
+    "address",
+    "aadhaar",
+    "bank_account",
+    "ifsc"
+   ],
+   "voluntary": [
+    "bank_account",
+    "ifsc"
+   ],
+   "upload": {
+    "max_kb": 200,
+    "max_dim": 1600,
+    "mime": "image/jpeg"
+   },
+   "note": "Ration card portals and rules differ by state.",
+   "demo_post_allow": []
+  },
+  "welfare": {
+   "title": {
+    "en": "State welfare / pension",
+    "hi": "राज्य कल्याण / पेंशन",
+    "te": "రాష్ట్ర సంక్షేమం / పింఛను",
+    "ta": "மாநில நலத்திட்டம் / ஓய்வூதியம்"
+   },
+   "live_url": "https://nsap.nic.in/",
+   "fields": [
+    "name",
+    "relative_name",
+    "dob",
+    "gender",
+    "state",
+    "district",
+    "address",
+    "aadhaar",
+    "bank_account",
+    "ifsc"
+   ],
+   "voluntary": [],
+   "upload": {
+    "max_kb": 200,
+    "max_dim": 1600,
+    "mime": "image/jpeg"
+   },
+   "note": "Schemes, eligibility and required IDs differ by state. Confirm before applying.",
+   "demo_post_allow": []
+  }
+ },
+ "intents": {
+  "voter_info": {
+   "en": [
+    "form 6a",
+    "form 7",
+    "nri voter",
+    "overseas voter",
+    "delete voter",
+    "remove name",
+    "objection"
+   ],
+   "hi": [
+    "फॉर्म 7",
+    "फ़ॉर्म 7",
+    "प्रवासी मतदाता",
+    "नाम हटाना",
+    "नाम हटवाना"
+   ],
+   "te": [
+    "ఫారం 7",
+    "ప్రవాస ఓటరు",
+    "పేరు తొలగించ"
+   ],
+   "ta": [
+    "படிவம் 7",
+    "வெளிநாட்டு வாக்காளர்",
+    "பெயர் நீக்க"
+   ]
+  },
+  "voter8": {
+   "en": [
+    "form 8",
+    "voter correction",
+    "voter address",
+    "change voter",
+    "correction in voter",
+    "update voter"
+   ],
+   "hi": [
+    "वोटर सुधार",
+    "वोटर कार्ड में सुधार",
+    "वोटर में बदलाव"
+   ],
+   "te": [
+    "ఓటరు సవరణ",
+    "ఓటరు కార్డు మార్పు"
+   ],
+   "ta": [
+    "வாக்காளர் திருத்தம்"
+   ]
+  },
+  "voter6": {
+   "en": [
+    "voter",
+    "vote",
+    "election card",
+    "epic",
+    "form 6",
+    "new voter"
+   ],
+   "hi": [
+    "वोटर",
+    "मतदाता",
+    "मतदान",
+    "चुनाव कार्ड"
+   ],
+   "te": [
+    "ఓటరు",
+    "ఓటర్",
+    "ఓటు"
+   ],
+   "ta": [
+    "வாக்காளர்",
+    "ஓட்டு",
+    "வோட்டர்",
+    "வாக்கு"
+   ]
+  },
+  "pan": {
+   "en": [
+    "pan",
+    "pan card"
+   ],
+   "hi": [
+    "पैन",
+    "पेन कार्ड"
+   ],
+   "te": [
+    "పాన్",
+    "పాన్ కార్డు"
+   ],
+   "ta": [
+    "பான்",
+    "பான் கார்டு"
+   ]
+  },
+  "passport": {
+   "en": [
+    "passport"
+   ],
+   "hi": [
+    "पासपोर्ट"
+   ],
+   "te": [
+    "పాస్‌పోర్ట్",
+    "పాస్పోర్ట్"
+   ],
+   "ta": [
+    "பாஸ்போர்ட்",
+    "கடவுச்சீட்டு"
+   ]
+  },
+  "driving_licence": {
+   "en": [
+    "driving",
+    "licence",
+    "license",
+    "learner",
+    "dl"
+   ],
+   "hi": [
+    "ड्राइविंग",
+    "लाइसेंस",
+    "लाइसन्स"
+   ],
+   "te": [
+    "డ్రైవింగ్",
+    "లైసెన్స్"
+   ],
+   "ta": [
+    "ஓட்டுநர்",
+    "டிரைவிங்",
+    "லைசென்ஸ்",
+    "உரிமம்"
+   ]
+  },
+  "ration": {
+   "en": [
+    "ration"
+   ],
+   "hi": [
+    "राशन"
+   ],
+   "te": [
+    "రేషన్"
+   ],
+   "ta": [
+    "ரேஷன்",
+    "குடும்ப அட்டை"
+   ]
+  },
+  "welfare": {
+   "en": [
+    "pension",
+    "welfare",
+    "old age",
+    "widow",
+    "scheme"
+   ],
+   "hi": [
+    "पेंशन",
+    "पेन्शन",
+    "वृद्धावस्था",
+    "विधवा",
+    "योजना"
+   ],
+   "te": [
+    "పింఛను",
+    "పెన్షన్",
+    "వృద్ధాప్య",
+    "పథకం"
+   ],
+   "ta": [
+    "ஓய்வூதியம்",
+    "பென்ஷன்",
+    "முதியோர்",
+    "விதவை",
+    "திட்டம்"
+   ]
+  }
+ },
+ "options": {
+  "states": [
+   {
+    "value": "Andhra Pradesh",
+    "aliases": [
+     "आंध्र प्रदेश",
+     "ఆంధ్ర ప్రదేశ్",
+     "ஆந்திரப் பிரதேசம்",
+     "andhra"
+    ]
+   },
+   {
+    "value": "Telangana",
+    "aliases": [
+     "तेलंगाना",
+     "తెలంగాణ",
+     "தெலங்கானா"
+    ]
+   },
+   {
+    "value": "Tamil Nadu",
+    "aliases": [
+     "तमिलनाडु",
+     "తమిళనాడు",
+     "தமிழ்நாடு"
+    ]
+   },
+   {
+    "value": "Uttar Pradesh",
+    "aliases": [
+     "उत्तर प्रदेश",
+     "ఉత్తర ప్రదేశ్",
+     "உத்தரப் பிரதேசம்"
+    ]
+   },
+   {
+    "value": "Delhi",
+    "aliases": [
+     "दिल्ली",
+     "ఢిల్లీ",
+     "டெல்லி"
+    ]
+   },
+   {
+    "value": "Maharashtra",
+    "aliases": [
+     "महाराष्ट्र",
+     "మహారాష్ట్ర",
+     "மகாராஷ்டிரா"
+    ]
+   },
+   {
+    "value": "Arunachal Pradesh",
+    "aliases": []
+   },
+   {
+    "value": "Assam",
+    "aliases": []
+   },
+   {
+    "value": "Bihar",
+    "aliases": []
+   },
+   {
+    "value": "Chhattisgarh",
+    "aliases": []
+   },
+   {
+    "value": "Goa",
+    "aliases": []
+   },
+   {
+    "value": "Gujarat",
+    "aliases": []
+   },
+   {
+    "value": "Haryana",
+    "aliases": []
+   },
+   {
+    "value": "Himachal Pradesh",
+    "aliases": []
+   },
+   {
+    "value": "Jharkhand",
+    "aliases": []
+   },
+   {
+    "value": "Karnataka",
+    "aliases": []
+   },
+   {
+    "value": "Kerala",
+    "aliases": []
+   },
+   {
+    "value": "Madhya Pradesh",
+    "aliases": []
+   },
+   {
+    "value": "Manipur",
+    "aliases": []
+   },
+   {
+    "value": "Meghalaya",
+    "aliases": []
+   },
+   {
+    "value": "Mizoram",
+    "aliases": []
+   },
+   {
+    "value": "Nagaland",
+    "aliases": []
+   },
+   {
+    "value": "Odisha",
+    "aliases": []
+   },
+   {
+    "value": "Punjab",
+    "aliases": []
+   },
+   {
+    "value": "Rajasthan",
+    "aliases": []
+   },
+   {
+    "value": "Sikkim",
+    "aliases": []
+   },
+   {
+    "value": "Tripura",
+    "aliases": []
+   },
+   {
+    "value": "Uttarakhand",
+    "aliases": []
+   },
+   {
+    "value": "West Bengal",
+    "aliases": []
+   },
+   {
+    "value": "Andaman and Nicobar Islands",
+    "aliases": []
+   },
+   {
+    "value": "Chandigarh",
+    "aliases": []
+   },
+   {
+    "value": "Dadra and Nagar Haveli and Daman and Diu",
+    "aliases": []
+   },
+   {
+    "value": "Jammu and Kashmir",
+    "aliases": []
+   },
+   {
+    "value": "Ladakh",
+    "aliases": []
+   },
+   {
+    "value": "Lakshadweep",
+    "aliases": []
+   },
+   {
+    "value": "Puducherry",
+    "aliases": []
+   }
+  ],
+  "genders": [
+   {
+    "value": "Female",
+    "aliases": [
+     "महिला",
+     "स्त्री",
+     "औरत",
+     "స్త్రీ",
+     "మహిళ",
+     "ஆடவள்",
+     "பெண்",
+     "woman"
+    ]
+   },
+   {
+    "value": "Male",
+    "aliases": [
+     "पुरुष",
+     "आदमी",
+     "పురుషుడు",
+     "పురుష",
+     "ஆண்",
+     "man"
+    ]
+   },
+   {
+    "value": "Third gender",
+    "aliases": [
+     "अन्य",
+     "ఇతర",
+     "மூன்றாம் பாலினம்",
+     "other",
+     "transgender"
+    ]
+   }
+  ]
+ },
+ "practice_geography": {
+  "Telangana": {
+   "Hyderabad": [
+    "Khairatabad",
+    "Jubilee Hills"
+   ],
+   "Rangareddy": [
+    "Serilingampally",
+    "Rajendranagar"
+   ]
+  },
+  "Andhra Pradesh": {
+   "Visakhapatnam": [
+    "Visakhapatnam East",
+    "Visakhapatnam North"
+   ],
+   "Guntur": [
+    "Guntur West",
+    "Guntur East"
+   ]
+  },
+  "Tamil Nadu": {
+   "Chennai": [
+    "Mylapore",
+    "Thiyagarayanagar"
+   ],
+   "Coimbatore": [
+    "Coimbatore North",
+    "Coimbatore South"
+   ]
+  },
+  "Uttar Pradesh": {
+   "Lucknow": [
+    "Lucknow West",
+    "Lucknow Cantt"
+   ],
+   "Varanasi": [
+    "Varanasi North",
+    "Varanasi South"
+   ]
+  },
+  "Delhi": {
+   "New Delhi": [
+    "New Delhi",
+    "Delhi Cantt"
+   ]
+  },
+  "Maharashtra": {
+   "Pune": [
+    "Kothrud",
+    "Shivajinagar"
+   ]
+  }
+ },
+ "sir": {
+  "states": {
+   "Bihar": {
+    "final_roll": "2025-09-30",
+    "phase": 1
+   },
+   "Andaman and Nicobar Islands": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Chhattisgarh": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Goa": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Gujarat": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Kerala": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Lakshadweep": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Madhya Pradesh": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Puducherry": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Rajasthan": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Tamil Nadu": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Uttar Pradesh": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "West Bengal": {
+    "final_roll": "2026-04-30",
+    "phase": 2
+   },
+   "Manipur": {
+    "final_roll": "2026-09-06",
+    "phase": 3
+   },
+   "Mizoram": {
+    "final_roll": "2026-09-06",
+    "phase": 3
+   },
+   "Odisha": {
+    "final_roll": "2026-09-06",
+    "phase": 3
+   },
+   "Sikkim": {
+    "final_roll": "2026-09-06",
+    "phase": 3
+   },
+   "Dadra and Nagar Haveli and Daman and Diu": {
+    "final_roll": "2026-09-11",
+    "phase": 3
+   },
+   "Uttarakhand": {
+    "final_roll": "2026-09-15",
+    "phase": 3
+   },
+   "Arunachal Pradesh": {
+    "final_roll": "2026-09-22",
+    "phase": 3
+   },
+   "Chandigarh": {
+    "final_roll": "2026-09-22",
+    "phase": 3
+   },
+   "Punjab": {
+    "final_roll": "2026-10-01",
+    "phase": 3
+   },
+   "Karnataka": {
+    "final_roll": "2026-10-07",
+    "phase": 3
+   },
+   "Meghalaya": {
+    "final_roll": "2026-10-07",
+    "phase": 3
+   },
+   "Jharkhand": {
+    "final_roll": "2026-10-07",
+    "phase": 3
+   },
+   "Andhra Pradesh": {
+    "final_roll": "2026-11-30",
+    "phase": 3
+   },
+   "Haryana": {
+    "final_roll": "2026-11-30",
+    "phase": 3
+   },
+   "Maharashtra": {
+    "final_roll": "2026-11-30",
+    "phase": 3
+   },
+   "Nagaland": {
+    "final_roll": "2026-11-30",
+    "phase": 3
+   },
+   "Telangana": {
+    "final_roll": "2026-11-30",
+    "phase": 3
+   },
+   "Delhi": {
+    "final_roll": "2026-12-22",
+    "phase": 3
+   },
+   "Tripura": {
+    "final_roll": "2026-12-23",
+    "phase": 3
+   }
+  },
+  "status_text": {
+   "ongoing": {
+    "en": "Voter roll revision (SIR) is still running in your state. Online Form 6 may ask for a separate SIR declaration with its own OTP and e-Sign. This helper does not fill that declaration.",
+    "hi": "आपके राज्य में मतदाता सूची पुनरीक्षण (SIR) चल रहा है। ऑनलाइन फ़ॉर्म 6 में अलग SIR घोषणा, अलग OTP और e-Sign माँगा जा सकता है। यह सहायक वह घोषणा नहीं भरता।",
+    "te": "మీ రాష్ట్రంలో ఓటర్ల జాబితా సవరణ (SIR) జరుగుతోంది. ఆన్‌లైన్ ఫారం 6కు ప్రత్యేక SIR డిక్లరేషన్, వేరే OTP, e-Sign అడగవచ్చు. ఈ సహాయకుడు దానిని నింపదు.",
+    "ta": "உங்கள் மாநிலத்தில் வாக்காளர் பட்டியல் திருத்தம் (SIR) நடக்கிறது. இணையப் படிவம் 6-க்கு தனி SIR உறுதிமொழி, தனி OTP, e-Sign கேட்கப்படலாம். இவ்வுதவியாளர் அதை நிரப்பாது."
+   },
+   "completed": {
+    "en": "The voter roll revision (SIR) has finished in your state, as per the published schedule. Check that your name is in the final roll.",
+    "hi": "प्रकाशित कार्यक्रम के अनुसार आपके राज्य में SIR पूरा हो चुका है। जाँचें कि आपका नाम अंतिम सूची में है।",
+    "te": "ప్రచురించిన షెడ్యూల్ ప్రకారం మీ రాష్ట్రంలో SIR పూర్తయింది. తుది జాబితాలో మీ పేరు ఉందో చూడండి.",
+    "ta": "வெளியிட்ட அட்டவணைப்படி உங்கள் மாநிலத்தில் SIR முடிந்தது. இறுதிப் பட்டியலில் உங்கள் பெயர் உள்ளதா பாருங்கள்."
+   },
+   "unknown": {
+    "en": "We have no revision (SIR) schedule for your state. Check with your Chief Electoral Officer.",
+    "hi": "आपके राज्य का SIR कार्यक्रम हमारे पास नहीं है। मुख्य निर्वाचन अधिकारी से पूछें।",
+    "te": "మీ రాష్ట్ర SIR షెడ్యూల్ మా వద్ద లేదు. ముఖ్య ఎన్నికల అధికారిని సంప్రదించండి.",
+    "ta": "உங்கள் மாநில SIR அட்டவணை எங்களிடம் இல்லை. தலைமைத் தேர்தல் அதிகாரியிடம் கேளுங்கள்."
+   }
+  },
+  "litigation_notes": [
+   "27 May 2026: the Supreme Court upheld the validity of the SIR (Association for Democratic Reforms v. Election Commission of India).",
+   "Pending when last checked: pleas in the Supreme Court on the Delhi SIR and the use of Form 6 by electors left out of the draft roll; next hearing reported for 2 December 2026. ECI's 3 November 2026 instruction says filing Form 6 for that reason alone is not a false declaration, if the person is not enrolled elsewhere."
+  ]
+ },
+ "strings": {
+  "app_title": {
+   "en": "Form Helper",
+   "hi": "फ़ॉर्म सहायक",
+   "te": "ఫారం సహాయకుడు",
+   "ta": "படிவ உதவியாளர்"
+  },
+  "landing": {
+   "en": "Fill government forms by speaking. This is not a government website.",
+   "hi": "बोलकर सरकारी फ़ॉर्म भरें। यह सरकारी वेबसाइट नहीं है।",
+   "te": "మాట్లాడి ప్రభుత్వ ఫారాలు నింపండి. ఇది ప్రభుత్వ వెబ్‌సైట్ కాదు.",
+   "ta": "பேசி அரசுப் படிவங்களை நிரப்புங்கள். இது அரசு இணையதளம் அல்ல."
+  },
+  "signin": {
+   "en": "Sign in with Google",
+   "hi": "Sign in with Google",
+   "te": "Sign in with Google",
+   "ta": "Sign in with Google"
+  },
+  "demo": {
+   "en": "Try Demo",
+   "hi": "Try Demo",
+   "te": "Try Demo",
+   "ta": "Try Demo"
+  },
+  "consent_title": {
+   "en": "Your permission",
+   "hi": "आपकी अनुमति",
+   "te": "మీ అనుమతి",
+   "ta": "உங்கள் அனுமதி"
+  },
+  "consent": {
+   "en": "May we save your name, parent or spouse name, date of birth and address, encrypted, to fill your next form? We use them only for filling forms you ask for. You can delete them with one tap at any time. ID numbers, OTPs, photos and bank details are never saved.",
+   "hi": "क्या हम आपका नाम, माता-पिता या पति/पत्नी का नाम, जन्म तारीख और पता एन्क्रिप्ट करके सहेजें, ताकि अगला फ़ॉर्म भर सकें? इनका उपयोग केवल आपके कहे फ़ॉर्म भरने के लिए होगा। आप कभी भी एक टैप से इन्हें मिटा सकते हैं। पहचान संख्या, OTP, फ़ोटो और बैंक विवरण कभी नहीं सहेजे जाते।",
+   "te": "మీ తదుపరి ఫారం నింపడానికి మీ పేరు, తల్లిదండ్రులు లేదా జీవిత భాగస్వామి పేరు, పుట్టిన తేదీ, చిరునామాను ఎన్‌క్రిప్ట్ చేసి భద్రపరచమంటారా? మీరు అడిగిన ఫారాలు నింపడానికే వాడతాం. ఎప్పుడైనా ఒక్క ట్యాప్‌తో తొలగించవచ్చు. గుర్తింపు సంఖ్యలు, OTP, ఫోటోలు, బ్యాంక్ వివరాలు ఎప్పుడూ భద్రపరచం.",
+   "ta": "அடுத்த படிவத்தை நிரப்ப உங்கள் பெயர், பெற்றோர் அல்லது துணைவர் பெயர், பிறந்த தேதி, முகவரியை மறையாக்கம் செய்து சேமிக்கலாமா? நீங்கள் கேட்கும் படிவங்களை நிரப்ப மட்டுமே பயன்படுத்துவோம். எப்போது வேண்டுமானாலும் ஒரே தட்டலில் நீக்கலாம். அடையாள எண்கள், OTP, படங்கள், வங்கி விவரங்கள் சேமிக்கப்படாது."
+  },
+  "agree": {
+   "en": "I agree, save them",
+   "hi": "मैं सहमत हूँ, सहेजें",
+   "te": "అంగీకరిస్తున్నాను, భద్రపరచండి",
+   "ta": "ஒப்புக்கொள்கிறேன், சேமிக்கவும்"
+  },
+  "no_save": {
+   "en": "Continue without saving",
+   "hi": "बिना सहेजे आगे बढ़ें",
+   "te": "భద్రపరచకుండా కొనసాగండి",
+   "ta": "சேமிக்காமல் தொடரவும்"
+  },
+  "intent": {
+   "en": "Which work do you need? For example: new voter card, PAN card, passport.",
+   "hi": "आपको कौन सा काम है? जैसे: नया वोटर कार्ड, पैन कार्ड, पासपोर्ट।",
+   "te": "మీకు ఏ పని కావాలి? ఉదాహరణకు: కొత్త ఓటరు కార్డు, పాన్ కార్డు, పాస్‌పోర్ట్.",
+   "ta": "உங்களுக்கு என்ன வேலை? உதாரணம்: புதிய வாக்காளர் அட்டை, பான் அட்டை, பாஸ்போர்ட்."
+  },
+  "find": {
+   "en": "Find my form",
+   "hi": "मेरा फ़ॉर्म खोजें",
+   "te": "నా ఫారం కనుగొనండి",
+   "ta": "என் படிவத்தைக் கண்டுபிடி"
+  },
+  "is_this": {
+   "en": "Is this the form you need?",
+   "hi": "क्या आपको यही फ़ॉर्म चाहिए?",
+   "te": "మీకు కావాల్సిన ఫారం ఇదేనా?",
+   "ta": "உங்களுக்குத் தேவையான படிவம் இதுதானா?"
+  },
+  "yes": {
+   "en": "Yes, correct",
+   "hi": "हाँ, सही है",
+   "te": "అవును, సరైనది",
+   "ta": "ஆம், சரி"
+  },
+  "fix": {
+   "en": "No, change it",
+   "hi": "नहीं, बदलें",
+   "te": "కాదు, మార్చండి",
+   "ta": "இல்லை, மாற்று"
+  },
+  "use": {
+   "en": "Use this",
+   "hi": "यही लें",
+   "te": "ఇదే తీసుకోండి",
+   "ta": "இதை எடு"
+  },
+  "skip": {
+   "en": "Skip (optional)",
+   "hi": "छोड़ें (वैकल्पिक)",
+   "te": "వదిలేయండి (ఐచ్ఛికం)",
+   "ta": "தவிர் (விருப்பம்)"
+  },
+  "mandatory": {
+   "en": "Required",
+   "hi": "ज़रूरी",
+   "te": "తప్పనిసరి",
+   "ta": "கட்டாயம்"
+  },
+  "voluntary": {
+   "en": "Voluntary: you may skip",
+   "hi": "स्वैच्छिक: आप छोड़ सकते हैं",
+   "te": "ఐచ్ఛికం: వదిలేయవచ్చు",
+   "ta": "விருப்பம்: தவிர்க்கலாம்"
+  },
+  "type_only": {
+   "en": "Please type this. For your privacy the microphone is off.",
+   "hi": "कृपया टाइप करें। गोपनीयता के लिए माइक बंद है।",
+   "te": "దయచేసి టైప్ చేయండి. మీ గోప్యత కోసం మైక్ ఆఫ్‌లో ఉంది.",
+   "ta": "தயவுசெய்து தட்டச்சு செய்யுங்கள். தனியுரிமைக்காக மைக் அணைக்கப்பட்டுள்ளது."
+  },
+  "readback": {
+   "en": "Please check this.",
+   "hi": "कृपया जाँच लें।",
+   "te": "దయచేసి సరిచూడండి.",
+   "ta": "தயவுசெய்து சரிபார்க்கவும்."
+  },
+  "retry": {
+   "en": "I did not catch that. Your earlier answers are safe. Please say it again, or type it.",
+   "hi": "मैं समझ नहीं पाया। पहले के उत्तर सुरक्षित हैं। फिर बोलें या टाइप करें।",
+   "te": "నాకు అర్థం కాలేదు. ముందు సమాధానాలు భద్రంగా ఉన్నాయి. మళ్లీ చెప్పండి లేదా టైప్ చేయండి.",
+   "ta": "எனக்குப் புரியவில்லை. முந்தைய பதில்கள் பாதுகாப்பாக உள்ளன. மீண்டும் சொல்லுங்கள் அல்லது தட்டச்சு செய்யுங்கள்."
+  },
+  "saved_value": {
+   "en": "From your saved details",
+   "hi": "आपके सहेजे विवरण से",
+   "te": "మీరు భద్రపరచిన వివరాల నుండి",
+   "ta": "நீங்கள் சேமித்த விவரங்களிலிருந்து"
+  },
+  "phone": {
+   "en": "Your 10 digit mobile number",
+   "hi": "आपका 10 अंकों का मोबाइल नंबर",
+   "te": "మీ 10 అంకెల మొబైల్ నంబర్",
+   "ta": "உங்கள் 10 இலக்க கைபேசி எண்"
+  },
+  "send_otp": {
+   "en": "Yes, send the code",
+   "hi": "हाँ, कोड भेजें",
+   "te": "అవును, కోడ్ పంపండి",
+   "ta": "ஆம், குறியீட்டை அனுப்பு"
+  },
+  "otp": {
+   "en": "Type the code (OTP) sent to your phone. Do not read it aloud.",
+   "hi": "फ़ोन पर आया कोड (OTP) टाइप करें। इसे ज़ोर से न पढ़ें।",
+   "te": "ఫోన్‌కు వచ్చిన కోడ్ (OTP) టైప్ చేయండి. బయటకు చదవకండి.",
+   "ta": "கைபேசிக்கு வந்த குறியீட்டை (OTP) தட்டச்சு செய்யுங்கள். சத்தமாகப் படிக்க வேண்டாம்."
+  },
+  "verify": {
+   "en": "Verify code",
+   "hi": "कोड जाँचें",
+   "te": "కోడ్ ధృవీకరించండి",
+   "ta": "குறியீட்டைச் சரிபார்"
+  },
+  "captcha": {
+   "en": "Type the letters you see in the picture.",
+   "hi": "चित्र में दिख रहे अक्षर टाइप करें।",
+   "te": "చిత్రంలో కనిపించే అక్షరాలు టైప్ చేయండి.",
+   "ta": "படத்தில் உள்ள எழுத்துகளைத் தட்டச்சு செய்யுங்கள்."
+  },
+  "continue": {
+   "en": "Continue",
+   "hi": "आगे बढ़ें",
+   "te": "కొనసాగండి",
+   "ta": "தொடரவும்"
+  },
+  "upload": {
+   "en": "Take a photo of your proof document, or choose a file.",
+   "hi": "अपने प्रमाण दस्तावेज़ की फ़ोटो लें या फ़ाइल चुनें।",
+   "te": "మీ రుజువు పత్రం ఫోటో తీయండి లేదా ఫైల్ ఎంచుకోండి.",
+   "ta": "உங்கள் சான்று ஆவணத்தைப் படம் எடுங்கள் அல்லது கோப்பைத் தேர்ந்தெடுங்கள்."
+  },
+  "upload_btn": {
+   "en": "Use this photo",
+   "hi": "यह फ़ोटो लें",
+   "te": "ఈ ఫోటో వాడండి",
+   "ta": "இந்தப் படத்தைப் பயன்படுத்து"
+  },
+  "ready": {
+   "en": "All answers are ready.",
+   "hi": "सभी उत्तर तैयार हैं।",
+   "te": "అన్ని సమాధానాలు సిద్ధం.",
+   "ta": "எல்லா பதில்களும் தயார்."
+  },
+  "fill": {
+   "en": "Fill the form now",
+   "hi": "अब फ़ॉर्म भरें",
+   "te": "ఇప్పుడు ఫారం నింపండి",
+   "ta": "இப்போது படிவத்தை நிரப்பு"
+  },
+  "expired": {
+   "en": "The website logged us out. Your answers are safe. We only need a new code.",
+   "hi": "वेबसाइट ने लॉग आउट कर दिया। आपके उत्तर सुरक्षित हैं। बस नया कोड चाहिए।",
+   "te": "వెబ్‌సైట్ లాగ్ అవుట్ చేసింది. మీ సమాధానాలు భద్రం. కొత్త కోడ్ మాత్రమే కావాలి.",
+   "ta": "இணையதளம் வெளியேற்றிவிட்டது. உங்கள் பதில்கள் பாதுகாப்பாக உள்ளன. புதிய குறியீடு மட்டும் தேவை."
+  },
+  "portal_rejected": {
+   "en": "The website did not accept that. Please try again.",
+   "hi": "वेबसाइट ने इसे स्वीकार नहीं किया। फिर कोशिश करें।",
+   "te": "వెబ్‌సైట్ అంగీకరించలేదు. మళ్లీ ప్రయత్నించండి.",
+   "ta": "இணையதளம் ஏற்கவில்லை. மீண்டும் முயற்சிக்கவும்."
+  },
+  "stuck": {
+   "en": "The website needs help here. Look at the picture. Your answers are safe.",
+   "hi": "यहाँ वेबसाइट पर मदद चाहिए। चित्र देखें। आपके उत्तर सुरक्षित हैं।",
+   "te": "ఇక్కడ వెబ్‌సైట్‌లో సహాయం కావాలి. చిత్రం చూడండి. మీ సమాధానాలు భద్రం.",
+   "ta": "இங்கே இணையதளத்தில் உதவி தேவை. படத்தைப் பாருங்கள். உங்கள் பதில்கள் பாதுகாப்பாக உள்ளன."
+  },
+  "try_again": {
+   "en": "Try again",
+   "hi": "फिर कोशिश करें",
+   "te": "మళ్లీ ప్రయత్నించండి",
+   "ta": "மீண்டும் முயற்சி"
+  },
+  "practice": {
+   "en": "Use practice portal",
+   "hi": "अभ्यास पोर्टल चलाएँ",
+   "te": "ప్రాక్టీస్ పోర్టల్ వాడండి",
+   "ta": "பயிற்சித் தளத்தைப் பயன்படுத்து"
+  },
+  "offline": {
+   "en": "The official website could not be reached. Using the practice portal.",
+   "hi": "सरकारी वेबसाइट नहीं खुली। अभ्यास पोर्टल का उपयोग हो रहा है।",
+   "te": "అధికారిక వెబ్‌సైట్ తెరుచుకోలేదు. ప్రాక్టీస్ పోర్టల్ వాడుతున్నాం.",
+   "ta": "அதிகாரப்பூர்வ இணையதளம் திறக்கவில்லை. பயிற்சித் தளம் பயன்படுத்தப்படுகிறது."
+  },
+  "review": {
+   "en": "Please check the filled form.",
+   "hi": "भरा हुआ फ़ॉर्म जाँच लें।",
+   "te": "నింపిన ఫారం సరిచూడండి.",
+   "ta": "நிரப்பிய படிவத்தைச் சரிபார்க்கவும்."
+  },
+  "demo_only": {
+   "en": "DEMO PREVIEW ONLY - nothing will be submitted",
+   "hi": "DEMO PREVIEW ONLY - कुछ भी जमा नहीं होगा",
+   "te": "DEMO PREVIEW ONLY - ఏదీ సమర్పించబడదు",
+   "ta": "DEMO PREVIEW ONLY - எதுவும் சமர்ப்பிக்கப்படாது"
+  },
+  "finish_demo": {
+   "en": "Finish demo and erase",
+   "hi": "डेमो समाप्त करें और मिटाएँ",
+   "te": "డెమో ముగించి తొలగించండి",
+   "ta": "டெமோவை முடித்து அழி"
+  },
+  "submit": {
+   "en": "Yes, submit",
+   "hi": "Yes, submit (हाँ, जमा करें)",
+   "te": "Yes, submit (అవును, సమర్పించండి)",
+   "ta": "Yes, submit (ஆம், சமர்ப்பி)"
+  },
+  "submitted": {
+   "en": "Submitted. Note this reference number.",
+   "hi": "जमा हो गया। यह संदर्भ संख्या लिख लें।",
+   "te": "సమర్పించబడింది. ఈ రిఫరెన్స్ నంబర్ రాసుకోండి.",
+   "ta": "சமர்ப்பிக்கப்பட்டது. இந்தக் குறிப்பு எண்ணைக் குறித்துக்கொள்ளுங்கள்."
+  },
+  "unconfirmed": {
+   "en": "We could not confirm the submission. Check on the official portal before trying again.",
+   "hi": "जमा होने की पुष्टि नहीं हुई। दोबारा करने से पहले सरकारी पोर्टल पर जाँचें।",
+   "te": "సమర్పణ నిర్ధారణ కాలేదు. మళ్లీ ప్రయత్నించే ముందు అధికారిక పోర్టల్‌లో చూడండి.",
+   "ta": "சமர்ப்பிப்பை உறுதிப்படுத்த முடியவில்லை. மீண்டும் முயலும் முன் அதிகாரப்பூர்வ தளத்தில் பாருங்கள்."
+  },
+  "done_demo": {
+   "en": "Demo finished. Everything has been erased. Nothing was submitted.",
+   "hi": "डेमो समाप्त। सब मिटा दिया गया। कुछ जमा नहीं हुआ।",
+   "te": "డెమో ముగిసింది. అంతా తొలగించాం. ఏదీ సమర్పించలేదు.",
+   "ta": "டெமோ முடிந்தது. அனைத்தும் அழிக்கப்பட்டது. எதுவும் சமர்ப்பிக்கப்படவில்லை."
+  },
+  "home": {
+   "en": "Back to start",
+   "hi": "शुरू में जाएँ",
+   "te": "మొదటికి వెళ్లండి",
+   "ta": "தொடக்கத்திற்குச் செல்"
+  },
+  "other_form": {
+   "en": "Choose another form",
+   "hi": "दूसरा फ़ॉर्म चुनें",
+   "te": "వేరే ఫారం ఎంచుకోండి",
+   "ta": "வேறு படிவம் தேர்வு"
+  },
+  "rate": {
+   "en": "Too many code requests. Please wait ten minutes.",
+   "hi": "बहुत बार कोड माँगा गया। दस मिनट रुकें।",
+   "te": "చాలా సార్లు కోడ్ అడిగారు. పది నిమిషాలు ఆగండి.",
+   "ta": "பலமுறை குறியீடு கேட்கப்பட்டது. பத்து நிமிடம் காத்திருங்கள்."
+  },
+  "phone_bound": {
+   "en": "This number is linked to another account.",
+   "hi": "यह नंबर किसी और खाते से जुड़ा है।",
+   "te": "ఈ నంబర్ మరో ఖాతాకు అనుసంధానమై ఉంది.",
+   "ta": "இந்த எண் வேறு கணக்குடன் இணைக்கப்பட்டுள்ளது."
+  },
+  "trust": {
+   "en": "Not a government website. Answers stay in server memory and are erased after 15 idle minutes. Voice typing in Chrome sends audio to Google servers; you can always type.",
+   "hi": "यह सरकारी वेबसाइट नहीं है। उत्तर सर्वर की मेमोरी में रहते हैं और 15 मिनट निष्क्रिय रहने पर मिट जाते हैं। Chrome में बोलकर लिखने पर आवाज़ Google सर्वर पर जाती है; आप टाइप भी कर सकते हैं।",
+   "te": "ఇది ప్రభుత్వ వెబ్‌సైట్ కాదు. సమాధానాలు సర్వర్ మెమరీలో ఉంటాయి, 15 నిమిషాలు వాడకపోతే తొలగిపోతాయి. Chrome వాయిస్ టైపింగ్ మీ గొంతును Google సర్వర్లకు పంపుతుంది; టైప్ కూడా చేయవచ్చు.",
+   "ta": "இது அரசு இணையதளம் அல்ல. பதில்கள் சர்வர் நினைவகத்தில் இருக்கும்; 15 நிமிடம் செயலற்றால் அழியும். Chrome குரல் தட்டச்சு உங்கள் ஒலியை Google சர்வருக்கு அனுப்பும்; தட்டச்சும் செய்யலாம்."
+  },
+  "speak": {
+   "en": "Speak",
+   "hi": "बोलें",
+   "te": "మాట్లాడండి",
+   "ta": "பேசுங்கள்"
+  },
+  "hear": {
+   "en": "Hear again",
+   "hi": "फिर सुनें",
+   "te": "మళ్లీ వినండి",
+   "ta": "மீண்டும் கேள்"
+  },
+  "spell": {
+   "en": "Spell letter by letter",
+   "hi": "अक्षर-अक्षर बोलें",
+   "te": "అక్షరం అక్షరంగా చెప్పండి",
+   "ta": "எழுத்து எழுத்தாகச் சொல்"
+  },
+  "type_here": {
+   "en": "Or type here",
+   "hi": "या यहाँ टाइप करें",
+   "te": "లేదా ఇక్కడ టైప్ చేయండి",
+   "ta": "அல்லது இங்கே தட்டச்சு செய்யவும்"
+  },
+  "delete": {
+   "en": "Delete my data",
+   "hi": "मेरा डेटा मिटाएँ",
+   "te": "నా డేటా తొలగించు",
+   "ta": "என் தரவை நீக்கு"
+  },
+  "logout": {
+   "en": "Exit",
+   "hi": "बाहर निकलें",
+   "te": "నిష్క్రమించు",
+   "ta": "வெளியேறு"
+  },
+  "wait": {
+   "en": "Please wait…",
+   "hi": "कृपया रुकें…",
+   "te": "దయచేసి ఆగండి…",
+   "ta": "காத்திருக்கவும்…"
+  },
+  "practice_only": {
+   "en": "PRACTICE PORTAL: nothing goes to the government",
+   "hi": "अभ्यास पोर्टल: सरकार को कुछ नहीं जाएगा",
+   "te": "ప్రాక్టీస్ పోర్టల్: ప్రభుత్వానికి ఏదీ వెళ్లదు",
+   "ta": "பயிற்சித் தளம்: அரசுக்கு எதுவும் செல்லாது"
+  },
+  "practice_submitted": {
+   "en": "Submitted to the PRACTICE portal only. No government application was made.",
+   "hi": "केवल अभ्यास पोर्टल पर जमा हुआ। कोई सरकारी आवेदन नहीं हुआ।",
+   "te": "ప్రాక్టీస్ పోర్టల్‌లో మాత్రమే సమర్పించబడింది. ప్రభుత్వ దరఖాస్తు కాలేదు.",
+   "ta": "பயிற்சித் தளத்தில் மட்டுமே சமர்ப்பிக்கப்பட்டது. அரசு விண்ணப்பம் செய்யப்படவில்லை."
+  }
+ },
+ "voter_change_words": [
+  "change",
+  "correction",
+  "correct",
+  "update",
+  "shift",
+  "moved",
+  "address",
+  "बदल",
+  "सुधार",
+  "पता",
+  "स्थानांतरण",
+  "మార్",
+  "సవరణ",
+  "చిరునామా",
+  "மாற்ற",
+  "திருத்த",
+  "முகவரி",
+  "இடமாற்ற"
+ ]
+}

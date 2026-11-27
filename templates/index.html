@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="csrf" content="{{ csrf }}">
+<title>Form Helper</title>
+<style nonce="{{ nonce }}">/* Tailwind CSS v3.4.17, MIT, compiled and inlined */{% raw %}*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.invisible{visibility:hidden}.fixed{position:fixed}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-0{bottom:0}.z-10{z-index:10}.z-20{z-index:20}.mx-auto{margin-left:auto}.mr-auto,.mx-auto{margin-right:auto}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.hidden{display:none}.h-7{height:1.75rem}.max-h-64{max-height:16rem}.max-h-96{max-height:24rem}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-7{width:1.75rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-full{max-width:100%}.max-w-xl{max-width:36rem}.translate-y-full{--tw-translate-y:100%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.divide-y-2>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(2px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(2px*var(--tw-divide-y-reverse))}.divide-black>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(0 0 0/var(--tw-divide-opacity,1))}.overflow-y-auto{overflow-y:auto}.break-words{overflow-wrap:break-word}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border-2{border-width:2px}.border-4{border-width:4px}.border-y-2{border-top-width:2px;border-bottom-width:2px}.border-b-4{border-bottom-width:4px}.border-t-2{border-top-width:2px}.border-black{--tw-border-opacity:1;border-color:rgb(0 0 0/var(--tw-border-opacity,1))}.border-red-800{--tw-border-opacity:1;border-color:rgb(153 27 27/var(--tw-border-opacity,1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-red-800{--tw-bg-opacity:1;background-color:rgb(153 27 27/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-yellow-100{--tw-bg-opacity:1;background-color:rgb(254 249 195/var(--tw-bg-opacity,1))}.bg-yellow-200{--tw-bg-opacity:1;background-color:rgb(254 240 138/var(--tw-bg-opacity,1))}.bg-yellow-300{--tw-bg-opacity:1;background-color:rgb(253 224 71/var(--tw-bg-opacity,1))}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-32{padding-bottom:8rem}.pb-40{padding-bottom:10rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-base{font-size:1rem;line-height:1.5rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.leading-relaxed{line-height:1.625}.text-black{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.text-red-900{--tw-text-opacity:1;color:rgb(127 29 29/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.disabled\:opacity-50:disabled{opacity:.5}{% endraw %}</style>
+</head>
+<body class="min-h-screen bg-white text-black text-xl leading-relaxed">
+<header class="flex flex-wrap items-center gap-2 border-b-4 border-black px-4 py-3">
+  <h1 id="app-title" class="mr-auto text-2xl font-extrabold">Form Helper</h1>
+  <select id="lang" aria-label="Language" class="rounded-lg border-2 border-black bg-white p-2">
+    <option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option>
+  </select>
+  <button id="delete" type="button" class="hidden underline p-2"></button>
+  <button id="logout" type="button" class="underline p-2"></button>
+</header>
+
+<main class="mx-auto max-w-xl space-y-4 px-4 py-5 pb-32">
+  <p id="practice" class="hidden rounded-lg border-4 border-black bg-yellow-300 p-2 text-center font-extrabold">PRACTICE PORTAL</p>
+  <p id="banner" class="hidden rounded-lg bg-red-800 p-3 text-center text-2xl font-extrabold text-white"></p>
+  <p id="notice" role="alert" class="hidden rounded-lg border-4 border-red-800 p-3 font-bold text-red-900"></p>
+  <div id="screen" aria-live="polite" class="space-y-4"></div>
+  <button id="hear" type="button" class="underline p-2"></button>
+</main>
+
+<footer class="mx-auto max-w-xl space-y-1 border-t-2 border-black px-4 py-3 pb-40 text-base">
+  <p id="trust"></p>
+  <p id="disclaimer"></p>
+</footer>
+
+<div id="shade" class="fixed inset-0 z-10 hidden bg-black/60"></div>
+<section id="drawer" role="dialog" aria-modal="true" aria-label="Action needed"
+  class="fixed inset-x-0 bottom-0 z-20 mx-auto max-h-[90vh] max-w-xl translate-y-full space-y-4 overflow-y-auto rounded-t-3xl border-4 border-black bg-white p-5 transition-transform duration-300 invisible"></section>
+
+<script nonce="{{ nonce }}">
+'use strict';
+const $ = id => document.getElementById(id);
+const SPEECH = {en: 'en-IN', hi: 'hi-IN', te: 'te-IN', ta: 'ta-IN'};
+const BIG = 'block w-full rounded-2xl border-4 border-black bg-black px-4 py-5 text-center text-2xl font-extrabold text-white disabled:opacity-50';
+const SMALL = 'block w-full rounded-xl p-3 text-center font-bold underline disabled:opacity-50';
+const FIELD = 'w-full rounded-xl border-4 border-black bg-white p-4 text-2xl';
+let csrf = document.querySelector('meta[name=csrf]').content;
+let view = null, busy = false, audio = null, speechToken = 0;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// ---- voice (swappable): STT = Web Speech API; TTS = server gTTS for fixed prompts, browser voice for user data
+const Voice = {
+  stop() {
+    speechToken++;
+    if (audio) audio.pause();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  },
+  local(text, lang) {
+    return new Promise(done => {
+      if (!window.speechSynthesis) return done();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = SPEECH[lang]; u.rate = 0.9;
+      // prefer an on-device voice so user data is not sent to a network voice
+      const onDevice = speechSynthesis.getVoices().find(v => v.localService && v.lang.replace('_', '-').startsWith(lang));
+      if (onDevice) u.voice = onDevice; u.onend = u.onerror = done;
+      speechSynthesis.speak(u);
+    });
+  },
+  prompt(key, text, lang) {
+    return new Promise(done => {
+      audio = new Audio('/tts/' + lang + '/' + key);
+      let fell = false;
+      const fallback = () => { if (!fell) { fell = true; this.local(text, lang).then(done); } };
+      audio.onended = done; audio.onpause = done; audio.onerror = fallback;
+      audio.play().catch(e => (e.name === 'NotAllowedError' ? done() : fallback()));
+    });
+  },
+  async say(list, lang) {
+    this.stop();
+    const token = speechToken;
+    for (const item of list) {
+      if (token !== speechToken) return;
+      if (item.key) await this.prompt(item.key, item.text, lang);
+      else await this.local(item.text, lang);
+    }
+  },
+  Recognition: window.SpeechRecognition || window.webkitSpeechRecognition,
+  listen(lang, onResult, onFail) {
+    this.stop();
+    const rec = new this.Recognition();
+    let heard = false;
+    rec.lang = SPEECH[lang]; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.onresult = e => { heard = true; onResult(e.results[0][0].transcript, e.results[0][0].confidence); };
+    rec.onend = () => { if (!heard) onFail(); };
+    rec.start();
+  }
+};
+
+async function api(body) {
+  return request('/api/act', {'Content-Type': 'application/json'}, JSON.stringify({lang: $('lang').value || undefined, ...body}));
+}
+async function request(url, headers, body) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  const slow = setTimeout(() => { $('notice').textContent = view ? view.ui.wait : '…'; $('notice').classList.remove('hidden'); }, 600);
+  try {
+    const res = await fetch(url, {method: 'POST', headers: {'X-CSRF-Token': csrf, ...headers}, body, credentials: 'same-origin'});
+    if (res.status === 401 || res.status === 403) { location.reload(); return; }
+    const data = await res.json();
+    clearTimeout(slow);
+    if (!res.ok) throw new Error(data.error);
+    csrf = data.csrf;
+    render(data);
+  } catch (e) {
+    clearTimeout(slow);
+    $('notice').textContent = 'Could not connect. Please try again.';
+    $('notice').classList.remove('hidden');
+  } finally {
+    busy = false;
+    document.querySelectorAll('button').forEach(b => { b.disabled = false; });
+  }
+}
+
+// Builds an input with optional microphone; returns {nodes, read()}
+function buildInput(spec, onPrimary) {
+  const nodes = [];
+  let control, heard = null, confidence = 0, spell = false;
+  if (spec.options && spec.options.length) {
+    control = el('select', FIELD);
+    control.add(new Option('—', ''));
+    spec.options.forEach(o => control.add(new Option(o, o)));
+    control.onchange = () => { heard = null; confidence = 0; };
+  } else {
+    control = el('input', FIELD);
+    control.type = {tel: 'tel', secret: 'password', otp: 'password'}[spec.type] || 'text';
+    if (spec.type === 'otp') { control.inputMode = 'numeric'; control.autocomplete = 'one-time-code'; control.maxLength = 8; }
+    else control.autocomplete = 'off';
+    control.placeholder = spec.placeholder || view.ui.type_here;
+    control.oninput = () => { heard = null; confidence = 0; };
+    control.onkeydown = e => { if (e.key === 'Enter') onPrimary(); };
+  }
+  control.setAttribute('aria-label', view.title || view.ui.type_here);
+  nodes.push(control);
+  const echo = el('p', 'font-bold');
+  nodes.push(echo);
+  if (spec.spell) {
+    const label = el('label', 'flex items-center gap-3');
+    const box = el('input', 'h-7 w-7');
+    box.type = 'checkbox';
+    box.onchange = () => { spell = box.checked; };
+    label.append(box, el('span', '', view.ui.spell));
+    nodes.push(label);
+  }
+  if (spec.mic && Voice.Recognition) {
+    const mic = el('button', 'block w-full rounded-2xl border-4 border-black bg-white p-4 text-2xl font-extrabold', '🎤 ' + view.ui.speak);
+    mic.type = 'button';
+    mic.onclick = () => {
+      mic.textContent = '● …';
+      const reset = () => { mic.textContent = '🎤 ' + view.ui.speak; };
+      Voice.listen(view.lang, (said, score) => {
+        reset();
+        // unclear audio: let the server re-prompt; nothing advances or is overwritten
+        if (score > 0 && score < 0.55) { api({action: primaryAction, value: said, confidence: score}); return; }
+        heard = said; confidence = score; echo.textContent = '“' + said + '”';
+        if (control.tagName === 'INPUT') control.value = said;
+        else control.value = '';
+      }, () => { reset(); echo.textContent = '…'; api({action: primaryAction, value: '', confidence: 0}); });
+    };
+    nodes.push(mic);
+  }
+  let primaryAction = 'answer';
+  return {nodes, set action(a) { primaryAction = a; },
+          read: () => ({value: heard !== null ? heard : control.value, confidence, spell})};
+}
+
+function actionButton(spec, className, input) {
+  if (spec.href) {
+    const link = el('a', className, spec.label);
+    link.href = spec.href;
+    return link;
+  }
+  const button = el('button', className, spec.label);
+  button.type = 'button';
+  button.onclick = () => {
+    Voice.stop();
+    const body = {action: spec.action};
+    if (spec.confirm) body.confirm = spec.confirm;
+    if (input) Object.assign(body, input.read());
+    api(body);
+  };
+  return button;
+}
+
+// Canvas re-encode: downscales to the form's limits and drops EXIF, all in memory.
+async function normaliseImage(file, limits) {
+  const bitmap = await createImageBitmap(file, {imageOrientation: 'from-image'});
+  let side = limits.max_dim;
+  for (let attempt = 0; attempt < 8; attempt++, side = Math.round(side * 0.8)) {
+    const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+    const canvas = el('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.85, 0.7, 0.55]) {
+      const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', quality));
+      if (blob.size <= limits.max_kb * 1024) return {blob, canvas};
+    }
+  }
+  throw new Error('too large');
+}
+
+function renderDrawer(d) {
+  const drawer = $('drawer');
+  drawer.replaceChildren();
+  drawer.classList.toggle('translate-y-full', !d);
+  drawer.classList.toggle('invisible', !d);
+  $('shade').classList.toggle('hidden', !d);
+  if (!d) return;
+  drawer.append(el('h2', 'text-2xl font-extrabold', d.title));
+  if (d.image) {
+    const img = el('img', 'mx-auto max-h-96 max-w-full border-2 border-black');
+    img.src = d.image; img.alt = d.title;
+    drawer.append(img);
+  }
+  if (d.kind === 'upload') {
+    let chosen = null;
+    const picker = el('input', FIELD);
+    picker.type = 'file'; picker.accept = 'image/*';
+    picker.setAttribute('aria-label', d.title);
+    const info = el('p', 'font-bold');
+    const holder = el('div');
+    const send = el('button', BIG, d.primary.label);
+    send.type = 'button';
+    send.onclick = () => {
+      if (chosen) request('/api/upload', {'Content-Type': 'image/jpeg'}, chosen);
+      else picker.click();
+    };
+    picker.onchange = async () => {
+      chosen = null; holder.replaceChildren();
+      if (!picker.files[0]) return;
+      try {
+        const out = await normaliseImage(picker.files[0], d.limits);
+        chosen = out.blob;
+        out.canvas.className = 'mx-auto max-h-64 max-w-full border-2 border-black';
+        holder.append(out.canvas);
+        info.textContent = Math.ceil(chosen.size / 1024) + ' KB / ' + d.limits.max_kb + ' KB';
+      } catch (e) { info.textContent = '✖ JPEG / PNG'; }
+    };
+    drawer.append(picker, holder, info, send);
+  } else {
+    let input = null;
+    const go = () => primary.click();
+    if (d.input) {
+      input = buildInput(d.input, go);
+      input.action = d.primary.action;
+      drawer.append(...input.nodes);
+    }
+    const primary = actionButton(d.primary, BIG, input);
+    drawer.append(primary);
+  }
+  (d.secondary || []).forEach(s => drawer.append(actionButton(s, SMALL)));
+  if (d.link) {
+    const a = el('a', 'block break-all text-center underline', d.link);
+    a.href = d.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    drawer.append(a);
+  }
+}
+
+function render(v) {
+  view = v;
+  document.documentElement.lang = v.lang;
+  $('lang').value = v.lang;
+  $('app-title').textContent = v.ui.app_title;
+  document.title = v.ui.app_title;
+  $('logout').textContent = v.ui.logout;
+  $('delete').textContent = v.ui.delete;
+  $('delete').classList.toggle('hidden', !v.can_delete);
+  $('hear').textContent = '🔊 ' + v.ui.hear;
+  $('trust').textContent = v.ui.trust;
+  $('disclaimer').textContent = v.disclaimer;
+  $('practice').classList.toggle('hidden', !v.practice);
+  for (const [id, value] of [['banner', v.banner], ['notice', v.notice]]) {
+    $(id).textContent = value || '';
+    $(id).classList.toggle('hidden', !value);
+  }
+  const root = $('screen');
+  root.replaceChildren();
+  if (v.progress) root.append(el('p', 'font-bold', v.progress));
+  root.append(el('h2', 'text-3xl font-extrabold', v.title));
+  if (v.tag) root.append(el('p', 'inline-block rounded-lg border-2 border-black px-3 py-1 font-bold', v.tag));
+  (v.body || []).forEach(line => root.append(el('p', '', line)));
+  if (v.details) {
+    const box = el('details');
+    box.append(el('summary', 'font-bold underline', 'ⓘ SIR'), ...v.details.map(line => el('p', 'text-base', line)));
+    root.append(box);
+  }
+  if (v.value) root.append(el('p', 'break-words rounded-xl border-4 border-black bg-yellow-100 p-4 text-3xl font-extrabold', v.value));
+  if (v.hint) root.append(el('p', 'rounded-lg bg-yellow-200 p-2 font-bold', v.hint));
+  if (v.summary) {
+    const list = el('dl', 'divide-y-2 divide-black border-y-2 border-black');
+    v.summary.forEach(row => {
+      const wrap = el('div', 'flex items-start gap-2 py-2');
+      const text = el('div', 'mr-auto min-w-0');
+      text.append(el('dt', 'text-base', row.label), el('dd', 'break-words font-extrabold', row.value));
+      wrap.append(text);
+      if (row.id) {
+        const edit = el('button', 'text-base underline p-2', '✎');
+        edit.type = 'button'; edit.setAttribute('aria-label', v.fix_label + ' ' + row.label);
+        edit.onclick = () => api({action: 'edit', value: row.id});
+        wrap.append(edit);
+      }
+      list.append(wrap);
+    });
+    root.append(list);
+  }
+  if (v.screenshot) {
+    const img = el('img', 'w-full border-4 border-black');
+    img.src = v.screenshot; img.alt = v.title;
+    root.append(img);
+  }
+  let input = null;
+  const go = () => primary && primary.click();
+  let primary = null;
+  if (v.input) {
+    input = buildInput(v.input, go);
+    if (v.primary) input.action = v.primary.action;
+    root.append(...input.nodes);
+  }
+  if (v.primary && !v.drawer) {
+    primary = actionButton(v.primary, BIG, input);
+    root.append(primary);
+  }
+  if (!v.drawer) (v.secondary || []).forEach(s => root.append(actionButton(s, SMALL)));
+  renderDrawer(v.drawer);
+  window.scrollTo(0, 0);
+  Voice.say(v.say || [], v.lang);
+}
+
+$('lang').value = '';
+$('lang').onchange = () => api({action: 'state'});
+$('logout').onclick = () => { Voice.stop(); api({action: 'logout'}); };
+$('delete').onclick = () => { if (confirm($('delete').textContent + '?')) api({action: 'delete'}); };
+$('hear').onclick = () => view && Voice.say(view.say || [], view.lang);
+api({action: 'state'});
+</script>
+</body>
+</html>
