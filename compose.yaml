@@ -2,11 +2,11 @@ services:
   app:
     build: .
     ports:
-      - "${PORT:-8000}:8000"
+      - "${PORT:-8080}:8080"
     shm_size: 1gb
     environment:
-      PORT: "8000"
-      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8000}
+      PORT: "8080"
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       PORTAL_MODE: ${PORTAL_MODE:-mock}
       BROWSER_MODE: headless
       DATA_DIR: /data
