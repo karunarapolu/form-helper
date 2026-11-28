@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-8000}:8000"
+    shm_size: 1gb
+    environment:
+      PORT: "8000"
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8000}
+      PORTAL_MODE: ${PORTAL_MODE:-mock}
+      BROWSER_MODE: headless
+      DATA_DIR: /data
+      DATA_KEY: ${DATA_KEY:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    volumes:
+      - formdata:/data
+
+volumes:
+  formdata:

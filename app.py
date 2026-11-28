@@ -4,7 +4,6 @@ import base64
 import difflib
 import hashlib
 import hmac
-import io
 import json
 import logging
 import os
@@ -19,13 +18,14 @@ from datetime import date
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # installed by google-auth
 from flask import Flask, Response, abort, g, jsonify, redirect, render_template, request
-from google.auth.transport import requests as google_transport  # `requests` is installed by gTTS
+from google.auth.transport import requests as google_transport
 from google.oauth2 import id_token
-from gtts import gTTS
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
+
+import sarvam
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(BASE, "form_rules.json"), encoding="utf-8") as fh:
@@ -351,7 +351,9 @@ def mask(fid, value):
         return "/".join(reversed(value.split("-")))
     if fid == "aadhaar":
         return "XXXX XXXX " + value[-4:]
-    if fid == "phone" or RULES["fields"].get(fid, {}).get("sensitive"):
+    if fid == "phone":
+        return value[:2] + "•" * 5 + value[-3:]
+    if RULES["fields"].get(fid, {}).get("sensitive"):
         return "X" * max(len(value) - 4, 0) + value[-4:]
     return value
 
@@ -397,6 +399,29 @@ def delete_profile(user_hash):
         os.remove(_profile_path(user_hash))
     except FileNotFoundError:
         pass
+
+
+def saveable():
+    """Details that may be remembered: flagged "profile" in the rules, never a sensitive field."""
+    return [f for f, v in RULES["fields"].items() if v.get("profile") and not v.get("sensitive")]
+
+
+def persist(user):
+    save_profile(user["id"], {"consent_at": int(time.time()), "fields": user["fields"], "profile": user["profile"]})
+
+
+def remembered(session, flow, fid):
+    user = session["user"]
+    if flow["mode"] == "live" and user and user.get("consent") and fid in saveable():
+        return user["profile"].get(fid)
+    return None
+
+
+def remember(session, fid, value):
+    user = session["user"]
+    if user and user.get("consent") and fid in user["fields"] and fid in saveable():
+        user["profile"][fid] = value
+        persist(user)
 
 
 # ---------------------------------------------------------------- rate limits
@@ -469,8 +494,8 @@ NO_SUBMIT_JS = """(() => {
 class Portal:
     """One isolated browser context for one co-pilot session."""
 
-    def __init__(self, form_id, demo, mock):
-        self.form_id, self.demo, self.mock = form_id, demo, mock
+    def __init__(self, form_id, demo, mock, live_url):
+        self.form_id, self.demo, self.mock, self.live_url = form_id, demo, mock, live_url
         self.armed = False  # live final submit is only possible while armed
         self.blocked = 0
         self.context = self.page = None
@@ -478,7 +503,7 @@ class Portal:
     def url(self, chaos):
         if self.mock:
             return f"{SELF}/mock-portal?form={self.form_id}" + ("&chaos=1" if chaos else "")
-        return RULES["forms"][self.form_id]["live_url"]
+        return self.live_url
 
     def permitted(self, url):
         parts = urllib.parse.urlsplit(url)
@@ -509,7 +534,7 @@ class Portal:
         await self.close()
         browser = await get_browser()
         self.context = await browser.new_context(accept_downloads=False, service_workers="block",
-                                                 viewport={"width": 420, "height": 900})
+                                                 viewport={"width": 420, "height": 1100})
         await self.context.route("**/*", self.guard)
         if self.demo:
             await self.context.add_init_script(NO_SUBMIT_JS)
@@ -672,23 +697,27 @@ class Portal:
     async def fill(self, order, answers, upload):
         """Replay every confirmed answer, repair silent resets, upload proof, open preview."""
         todo = [f for f in order if answers.get(f)]
-        for fid in todo:
-            await self.set_field(fid, answers[fid])
+        wrong = todo
+        for _ in range(4):
+            for fid in wrong:
+                try:
+                    await self.set_field(fid, answers[fid])
+                except (Stuck, PlaywrightError):
+                    # A silently wiped earlier answer locks later fields: repair it on the next pass.
+                    if all([await self.holds(f, answers[f]) for f in todo[:todo.index(fid)]]):
+                        raise
+                    break
+            await asyncio.sleep(1)  # let the portal's late scripts run before verifying
+            wrong = [f for f in todo if not await self.holds(f, answers[f])]
+            if not wrong:
+                break
+        else:
+            raise Stuck("values keep resetting")
         for fid in order:
             if answers.get(fid) == "":
                 locator = await self.probe(RULES["fields"][fid]["selectors"])
                 if locator and await locator.is_enabled() and await locator.input_value():
                     await self.put(locator, "")
-        await asyncio.sleep(1)  # let the portal's late scripts run before verifying
-        for _ in range(3):
-            wrong = [f for f in todo if not await self.holds(f, answers[f])]
-            if not wrong:
-                break
-            for fid in wrong:
-                await self.set_field(fid, answers[fid])
-            await asyncio.sleep(1)
-        else:
-            raise Stuck("values keep resetting")
         if upload:
             chooser = await self.wait(RULES["portal"]["file"], 4)
             if not chooser:
@@ -710,25 +739,22 @@ class Portal:
         raise Stuck("preview")
 
     async def screenshot(self, mask_all=False):
-        if not self.page:
+        """JPEG bytes of the portal. ID, bank and OTP inputs are painted over in every frame."""
+        page = self.page  # the context can be closed while a live-view request is running
+        if not page:
             return None
-        hidden = []
+        specs = [f["selectors"] for f in RULES["fields"].values() if f.get("sensitive")] + [RULES["portal"]["otp"]]
+        css = ["input[type=password]"] + [c for s in specs for c in s.get("css", [])] + [
+            f'[{attr}="{v}"]' for s in specs for attr in ("name", "id", "placeholder") for v in s.get(attr, [])]
         try:
-            for frame in self.page.frames:
+            hidden = []
+            for frame in page.frames:
                 if mask_all:
                     hidden.append(frame.locator("input, textarea, select"))
                 else:
-                    for fid, field in RULES["fields"].items():
-                        if field.get("sensitive"):
-                            locator = await self.probe(field["selectors"])
-                            if locator:
-                                hidden.append(locator)
-                    hidden.append(frame.locator("input[type=password]"))
-                    break
-            # grow the viewport so a form inside an iframe is fully visible
-            await self.page.set_viewport_size({"width": 420, "height": 1500})
-            image = await self.page.screenshot(type="jpeg", quality=60, full_page=True, mask=hidden, mask_color="#222222")
-            return "data:image/jpeg;base64," + base64.b64encode(image).decode()
+                    hidden.append(frame.locator(", ".join(css)))
+                    hidden += [frame.get_by_label(v, exact=True) for s in specs for v in s.get("label", [])]
+            return await page.screenshot(type="jpeg", quality=60, full_page=True, mask=hidden, mask_color="#222222")
         except PlaywrightError:
             return None
 
@@ -746,6 +772,10 @@ class Portal:
 
 # ---------------------------------------------------------------- sessions
 SESSIONS, SESSIONS_LOCK = {}, threading.Lock()
+
+
+def data_url(jpeg):
+    return "data:image/jpeg;base64," + base64.b64encode(jpeg).decode() if jpeg else None
 
 
 def new_flow(lang="en"):
@@ -767,14 +797,14 @@ def new_session(flow=None):
     return session
 
 
-def current_session():
+def current_session(touch=True):
     sid = request.cookies.get("sid", "")
     with SESSIONS_LOCK:
         session = SESSIONS.get(sid)
     if session and time.time() - session["touched"] > TTL:
         destroy(session)
         session = None
-    if session:
+    if session and touch:
         session["touched"] = time.time()
     return session
 
@@ -827,11 +857,17 @@ def ask(flow, idx, session):
         flow["stage"] = "upload" if "upload" not in flow else "ready"
         return
     fid = fields[idx]
-    saved = (session["user"] or {}).get("profile", {}).get(fid) if flow["mode"] == "live" else None
-    if saved and not flow["answers"].get(fid):
-        flow.update(stage="field_confirm", pending=saved, from_profile=True)
+    answered = flow["answers"].get(fid)
+    saved = None if answered is not None else remembered(session, flow, fid)
+    if answered or saved:
+        flow.update(stage="field_confirm", pending=answered or saved, from_profile=bool(saved))
     else:
         flow.update(stage="ask", from_profile=False)
+
+
+def drop_dependents(flow, fid):
+    for dependent in ["district", "assembly"][0 if fid == "state" else 1:]:
+        flow["answers"].pop(dependent, None)
 
 
 def advance(flow, session):
@@ -839,8 +875,7 @@ def advance(flow, session):
     if flow.pop("fixing", False):
         fid = form_of(flow)["fields"][flow["idx"]]
         if fid in ("state", "district"):  # dependent choices must be asked again
-            for dependent in ["district", "assembly"][0 if fid == "state" else 1:]:
-                flow["answers"].pop(dependent, None)
+            drop_dependents(flow, fid)
         missing = [i for i, f in enumerate(form_of(flow)["fields"]) if f not in flow["answers"]]
         if missing:
             flow["fixing"] = len(missing) > 1
@@ -854,13 +889,58 @@ def pick_target(flow):
     return PORTAL_MODE == "mock" or flow.get("force_mock", False)
 
 
+def official_url(flow):
+    form = form_of(flow)
+    return form["alt_url"] if flow.get("alt") else form["live_url"]
+
+
+def begin(session, alt=False):
+    """Start the chosen form: offer the remembered mobile number, otherwise ask for it."""
+    flow = session["flow"]
+    flow.update(stage="phone", answers={}, memory=[], force_mock=False, alt=alt, phone_saved=False)
+    flow.pop("upload", None)
+    phone = remembered(session, flow, "phone")
+    if phone:
+        flow.update(stage="phone_confirm", phone=phone, phone_saved=True)
+
+
+def go_back(session):
+    flow = session["flow"]
+    stage = flow["stage"]
+    flow.pop("fixing", None)
+    if stage in ("confirm_form", "info", "phone"):
+        flow["stage"] = "intent"
+    elif stage == "phone_confirm":
+        flow.update(stage="phone", phone_saved=False)
+    elif stage == "field_confirm":
+        flow.update(stage="ask", from_profile=False)
+    elif stage in ("upload", "ready") or (stage == "ask" and flow["idx"] > 0):
+        flow["idx"] = flow["idx"] - 1 if stage == "ask" else len(form_of(flow)["fields"]) - 1
+        value = flow["answers"].get(form_of(flow)["fields"][flow["idx"]])
+        flow.update(stage="field_confirm" if value else "ask", pending=value, from_profile=False)
+
+
+def spoken_field(flow, said):
+    """Which field of this form did the user name? Scored on words shared with its labels."""
+    heard = set(tokens(said))
+    scores = {f: len(heard & {w for label in RULES["fields"][f]["label"].values() for w in tokens(label)})
+              for f in form_of(flow)["fields"]}
+    best = max(scores, key=scores.get)
+    return best if scores[best] else None
+
+
+def edit_field(flow, fid):
+    flow["answers"].pop(fid, None)
+    flow.update(fixing=True, stage="ask", idx=form_of(flow)["fields"].index(fid), from_profile=False)
+
+
 def stuck(session, reason):
     flow, portal = session["flow"], session["portal"]
     log.info("portal intervention: %s", reason)
     shot = None
     if portal:
         try:
-            shot = run(portal.screenshot(mask_all=True), 30)
+            shot = data_url(run(portal.screenshot(mask_all=True), 30))
         except Exception:
             pass
     flow.update(stage="intervention", shot=shot)
@@ -885,7 +965,7 @@ def login(session, chaos):
         if sum(1 for s in SESSIONS.values() if s["portal"]) >= MAX_BROWSERS:
             raise Stuck("server busy")
     mock = pick_target(flow)
-    portal = Portal(flow["form"], flow["mode"] == "demo", mock)
+    portal = Portal(flow["form"], flow["mode"] == "demo", mock, official_url(flow))
     session["portal"] = portal
     try:
         run(portal.open(chaos=chaos and MOCK_CHAOS))
@@ -921,7 +1001,98 @@ def request_otp(session, captcha):
 def do_fill(session):
     flow = session["flow"]
     run(session["portal"].fill(form_of(flow)["fields"], flow["answers"], flow.get("upload") or None))
-    flow.update(stage="review", shot=run(session["portal"].screenshot(), 30), recovering=False)
+    flow.update(stage="review", shot=data_url(run(session["portal"].screenshot(), 30)), recovering=False)
+
+
+def current_field(flow):
+    return form_of(flow)["fields"][flow["idx"]] if flow["stage"] in ("ask", "field_confirm") else None
+
+
+def can_listen(flow):
+    """Stages where the microphone may be open. Never around IDs, bank details, OTPs, CAPTCHAs or consent."""
+    if flow["stage"] not in ("intent", "confirm_form", "phone", "phone_confirm", "ask", "field_confirm", "ready", "review"):
+        return False
+    fid = current_field(flow)
+    return not (fid and RULES["fields"][fid].get("sensitive"))
+
+
+def command_of(said):
+    heard = " ".join(tokens(said))
+    return next((name for name, words in RULES["commands"].items() if heard in {" ".join(tokens(w)) for w in words}), None)
+
+
+def llm(instruction, said):
+    if not (sarvam.enabled() and sarvam.USE_LLM and said):
+        return None
+    try:
+        return sarvam.extract(instruction, said)
+    except Exception as exc:  # the rule-based parser still works
+        log.warning("sarvam chat failed: %s", type(exc).__name__)
+        return None
+
+
+def understand_intent(session, said, spoken):
+    form_id = match_intent(said)
+    if form_id or not (spoken and session.get("voice_ok")):
+        return form_id
+    guess = llm("Which Indian government form is wanted? Answer with one of: " + ", ".join(RULES["forms"]) + ".", said)
+    return guess if guess in RULES["forms"] else None
+
+
+def understand_field(session, flow, said, spell, spoken):
+    """Rules first for structured values; for free speech the model strips filler words. Always validated."""
+    fid = current_field(flow)
+    field = RULES["fields"][fid]
+    parse = lambda v: parse_value(fid, v, spell, flow["answers"]) if v else None
+    if spell or field.get("sensitive") or not (spoken and session.get("voice_ok")):
+        return parse(said)
+    ask_model = lambda: llm(f'Extract the answer to "{field["label"]["en"]}" from the sentence. Write names and addresses in '
+                            f'English letters, dates as DD/MM/YYYY. Do not add or guess anything.', said)
+    if field["type"] in ("name", "text"):
+        return parse(ask_model()) or parse(said)
+    return parse(said) or parse(ask_model())
+
+
+def converse(session, said, data):
+    """Turn one spoken utterance into the same actions the buttons send."""
+    flow = session["flow"]
+    stage, command = flow["stage"], command_of(said)
+    send = lambda action, value="": act(session, action, {"value": value, "spell": data.get("spell"), "spoken": True})
+    if not can_listen(flow):
+        return
+    if not said:
+        flow["notice"] = "retry"
+    elif command == "repeat" or command == "stop":
+        return
+    elif command == "help":
+        flow["say_help"] = True
+    elif command == "back" and stage != "review":
+        send("back")
+    elif stage in ("confirm_form", "phone_confirm", "field_confirm"):
+        words = tokens(said)
+        if command in ("yes", "no"):
+            send("yes" if command == "yes" else "fix")
+        elif words and command_of(words[0]) == "no" and len(words) > 1 and stage == "field_confirm":
+            send("fix")  # "no, it is Lakshmi Bai": correct and re-read in one turn
+            send("answer", said.split(None, 1)[-1])
+        else:
+            flow["notice"] = "retry"
+    elif stage == "ready":
+        if command == "yes":
+            send("fill")
+        else:
+            flow["notice"] = "retry"
+    elif stage == "review":
+        if command in ("submit", "yes"):
+            flow["notice"] = "tap_submit"  # submission is never triggered by voice
+        else:
+            send("change", said)
+    elif stage == "ask" and command == "skip":
+        send("skip")
+    elif stage == "intent":
+        send("intent", said)
+    else:
+        send("answer", said)
 
 
 def act(session, action, data):
@@ -934,40 +1105,49 @@ def act(session, action, data):
         confidence = 0.0
     low = 0 < confidence < 0.55  # 0 means typed, or the browser gave no score
 
+    if action == "voice":
+        if low:  # the browser engine gives a score; unclear audio never advances
+            flow["notice"] = "retry"
+        else:
+            converse(session, value.strip(), data)
+        return
+
     if action == "demo" and stage == "landing":
         flow.update(mode="demo", stage="intent")
     elif action == "agree" and stage == "consent" and DATA_KEY:
         user = session["user"]
-        user["consent"] = True
-        user["profile"] = user.get("profile", {})
-        save_profile(user["id"], {"consent_at": int(time.time()), "profile": user["profile"]})
+        user.update(consent=True, fields=saveable())
+        persist(user)
         flow["stage"] = "intent"
     elif action == "no_save" and stage == "consent":
         delete_profile(session["user"]["id"])
-        session["user"].update(consent=False, profile={})
+        session["user"].update(consent=False, profile={}, fields=[])
         flow["stage"] = "intent"
     elif action == "intent" and stage == "intent":
-        form_id = None if low else match_intent(value)
+        form_id = None if low else understand_intent(session, value, data.get("spoken") is True)
         if form_id:
             flow.update(stage="confirm_form", form=form_id)
         else:
             flow["notice"] = "retry"
-    elif action == "yes" and stage == "confirm_form":
+    elif action == "pick" and stage == "intent" and value in RULES["forms"]:
+        flow.update(stage="confirm_form", form=value)
+    elif action in ("yes", "use_alt") and stage == "confirm_form":
         if "info" in form_of(flow):
             flow["stage"] = "info"
         else:
-            flow.update(stage="phone", answers={}, force_mock=False)
-            flow.pop("upload", None)
+            begin(session, alt=action == "use_alt" and "alt_url" in form_of(flow))
+    elif action == "back":
+        go_back(session)
     elif action in ("fix", "other_form") and stage in ("confirm_form", "info"):
         flow["stage"] = "intent"
     elif action == "answer" and stage == "phone":
         phone = None if low else parse_phone(value)
         if phone:
-            flow.update(stage="phone_confirm", phone=phone)
+            flow.update(stage="phone_confirm", phone=phone, phone_saved=False)
         else:
             flow["notice"] = "retry"
     elif action == "fix" and stage == "phone_confirm":
-        flow["stage"] = "phone"
+        flow.update(stage="phone", phone_saved=False)
     elif action == "yes" and stage == "phone_confirm":
         user = session["user"]
         if user and PHONE_OWNERS.get(keyed_hash(flow["phone"]), user["id"]) != user["id"]:
@@ -991,6 +1171,7 @@ def act(session, action, data):
                 return
             if session["user"]:
                 PHONE_OWNERS[keyed_hash(flow["phone"])] = session["user"]["id"]
+                remember(session, "phone", flow["phone"])  # only after the OTP proved ownership
             if flow.get("recovering"):
                 do_fill(session)  # auto-replay every saved field
             else:
@@ -1000,7 +1181,7 @@ def act(session, action, data):
         otp = None
     elif action == "answer" and stage == "ask":
         fid = form_of(flow)["fields"][flow["idx"]]
-        parsed = None if low else parse_value(fid, value, bool(data.get("spell")), flow["answers"])
+        parsed = None if low else understand_field(session, flow, value, bool(data.get("spell")), data.get("spoken") is True)
         if parsed:
             flow.update(stage="field_confirm", pending=parsed)
         else:
@@ -1015,11 +1196,13 @@ def act(session, action, data):
         flow.pop("pending", None)
     elif action == "yes" and stage == "field_confirm":
         fid = form_of(flow)["fields"][flow["idx"]]
+        if fid in ("state", "district") and flow["answers"].get(fid) not in (None, flow["pending"]):
+            drop_dependents(flow, fid)
         flow["answers"][fid] = flow.pop("pending")
-        user = session["user"]
-        if flow["mode"] == "live" and user.get("consent") and RULES["fields"][fid].get("profile"):
-            user["profile"][fid] = flow["answers"][fid]
-            save_profile(user["id"], {"consent_at": int(time.time()), "profile": user["profile"]})
+        if flow.get("from_profile") and fid not in flow["memory"]:
+            flow["memory"].append(fid)
+        elif not flow.get("from_profile") and flow["mode"] == "live":
+            remember(session, fid, flow["answers"][fid])
         advance(flow, session)
     elif action == "skip_upload" and stage == "upload":
         flow.update(upload=b"", stage="ready")
@@ -1031,10 +1214,14 @@ def act(session, action, data):
             do_fill(session)
         guarded(session, fill)
     elif action == "edit" and stage in ("review", "ready"):
-        fields = form_of(flow)["fields"]
-        if value in fields:
-            flow["answers"].pop(value, None)
-            flow.update(fixing=True, stage="ask", idx=fields.index(value), from_profile=False)
+        if value in form_of(flow)["fields"]:
+            edit_field(flow, value)
+    elif action == "change" and stage in ("review", "ready"):
+        fid = None if low else spoken_field(flow, value)
+        if fid:
+            edit_field(flow, fid)
+        else:
+            flow["notice"] = "retry"
     elif action == "try_again" and stage == "intervention":
         flow["recovering"] = len(flow["answers"]) == len(form_of(flow)["fields"])
         guarded(session, lambda: login(session, chaos=False))
@@ -1069,32 +1256,71 @@ def act(session, action, data):
 
 # ---------------------------------------------------------------- screen description sent to the UI
 def static_prompt(key, lang):
-    """The only strings gTTS may speak: fixed prompts from form_rules.json, never user data."""
+    """Fixed prompts from form_rules.json (safe to cache and to speak without voice consent)."""
+    if key == "consent":
+        return text(key, lang).replace("{list}", ", ".join(tr(RULES["fields"][f]["label"], lang) for f in saveable()))
     if key in RULES["strings"]:
         return text(key, lang)
-    if key.startswith("field.") and key[6:] in RULES["fields"]:
-        return tr(RULES["fields"][key[6:]]["label"], lang)
+    kind, _, fid = key.partition(".")
+    if kind in ("field", "help") and fid in RULES["fields"]:
+        return tr(RULES["fields"][fid]["label" if kind == "field" else "help"], lang)
     return None
+
+
+UI_KEYS = ("app_title trust speak hear spell type_here delete logout wait back read_aloud reveal hide account signed_in "
+           "saved_details nothing_saved close copilot_tab portal_tab live_view watch_only filling no_portal websites level_auto "
+           "level_link open_official practice_badge tap_speak listening prefer_typing type_instead mic_https help_btn asks "
+           "saved_memory your_form synced privacy_line ids_hidden wrong_link change_prompt change_btn camera choose_file "
+           "upload_doc proof_hint start_talking stop_talking thinking speaking you_said voice_title voice_yes voice_no "
+           "voice_down").split()
+BACKABLE = ("confirm_form", "info", "phone", "phone_confirm", "field_confirm", "upload", "ready")
+
+
+def label_of(fid, lang):
+    return tr(RULES["fields"][fid]["label"], lang)
+
+
+def form_panel(flow, lang):
+    """The "Your form" status card: every field, masked, with where its value came from."""
+    t = lambda key: text(key, lang)
+    rows, fields = [], form_of(flow)["fields"]
+    for fid in fields:
+        value = flow["answers"].get(fid)
+        status = ("st_pending" if value is None else "st_skipped" if value == "" else
+                  "st_masked" if RULES["fields"][fid].get("sensitive") else
+                  "st_memory" if fid in flow["memory"] else "st_filled")
+        rows.append({"label": label_of(fid, lang), "value": mask(fid, value), "status": t(status), "kind": status})
+    proof = "st_uploaded" if flow.get("upload") else "st_proof"
+    rows.append({"label": t("proof_label"), "value": "" if flow.get("upload") else t("not_added"), "status": t(proof), "kind": proof})
+    done = sum(1 for f in fields if f in flow["answers"])
+    return {"count": t("filled_count").format(n=done, total=len(fields)), "rows": rows}
 
 
 def screen(session):
     flow = session["flow"]
     lang, stage, mode = flow["lang"], flow["stage"], flow["mode"]
     t = lambda key: text(key, lang)
-    portal = session["portal"]
+    portal, user = session["portal"], session["user"]
     out = {"screen": stage, "mode": mode, "lang": lang, "title": "", "body": [], "say": [], "secondary": [],
-           "ui": {k: t(k) for k in ("app_title", "trust", "speak", "hear", "spell", "type_here", "delete", "logout", "wait")},
-           "practice": bool(portal and portal.mock), "disclaimer": f'{RULES["disclaimer"]} · rules v{RULES["version"]}, checked {RULES["last_verified"]}',
-           "can_delete": bool(session["user"])}
+           "ui": {k: t(k) for k in UI_KEYS}, "practice": bool(portal and portal.mock),
+           "disclaimer": f'{RULES["disclaimer"]} · rules v{RULES["version"]}, checked {RULES["last_verified"]}',
+           "websites": RULES["websites"], "back": stage in BACKABLE or (stage == "ask" and flow["idx"] > 0),
+           "portal_url": None, "official_url": None, "account": None}
+    if portal:
+        out["portal_url"] = t("practice_badge") if portal.mock else urllib.parse.urlsplit(portal.live_url).netloc
+    if flow.get("form") and "live_url" in form_of(flow) and form_of(flow)["live_url"]:
+        out["official_url"] = official_url(flow)
+    if user:
+        out["account"] = [{"label": label_of(f, lang), "value": mask(f, v)} for f, v in user["profile"].items() if f in RULES["fields"]]
 
     def button(action, key=None, label=None):
         return {"action": action, "label": label or t(key or action)}
 
-    def say(key=None, value=None):
+    def say(key=None, value=None, private=False):
         if key:
             out["say"].append({"key": key, "text": static_prompt(key, lang)})
-        if value:
-            out["say"].append({"text": value})  # spoken by the browser, never sent to gTTS
+        if value:  # user data; `private` values are only ever read by the device voice
+            out["say"].append({"text": value, "private": private})
 
     notice = flow.pop("notice", None)
     if notice:
@@ -1104,7 +1330,7 @@ def screen(session):
         out.update(title=t("landing"), primary={"action": "signin", "label": t("signin"), "href": "/auth/google"})
         out["secondary"] = [button("demo")]
     elif stage == "consent":
-        out.update(title=t("consent_title"), body=[t("consent")], primary=button("agree"))
+        out.update(title=t("consent_title"), body=[static_prompt("consent", lang)], primary=button("agree"))
         out["secondary"] = [button("no_save")]
         if not DATA_KEY:
             out["primary"] = button("no_save")
@@ -1112,26 +1338,36 @@ def screen(session):
             out["body"] = ["Saving is off on this server (no DATA_KEY set)."]
         say("consent")
     elif stage == "intent":
-        out.update(title=t("intent"), input={"type": "text", "mic": True}, primary=button("intent", "find"))
-        say("intent")
+        first = ((user or {}).get("profile", {}).get("name") or "").split(" ")[0]
+        out.update(title=t("home_title"), greeting=t("greeting") + (f", {first} ji" if first else "") + " 🙏", body=[t("home_sub")],
+                   input={"type": "text", "mic": True}, primary=button("intent", "find"),
+                   chips=[{"value": k, "label": tr(f["chip"], lang)} for k, f in RULES["forms"].items() if "chip" in f])
+        say("home_title")
     elif stage in ("confirm_form", "info"):
         form = form_of(flow)
         out["title"] = tr(form["title"], lang)
         if stage == "confirm_form":
             out.update(body=[t("is_this")] + ([form["note"]] if form.get("note") else []), primary=button("yes"))
-            out["secondary"] = [button("fix")]
-            say("is_this", out["title"])
+            out["secondary"] = [button("fix")] + ([button("use_alt", "use_utiitsl")] if "alt_url" in form else [])
+            say("is_this")
+            say(value=out["title"])
         else:
             out.update(body=[tr(form["info"], lang)], primary=button("other_form"))
             say(value=out["body"][0])
     elif stage == "phone":
-        out.update(title=t("phone"), input={"type": "tel", "mic": True}, primary=button("answer", "use"))
+        out.update(title=t("phone"), input={"type": "tel", "mic": True}, primary=button("answer", "use"),
+                   help={"key": "help.phone", "text": static_prompt("help.phone", lang)})
         say("phone")
     elif stage == "phone_confirm":
-        spaced = " ".join(flow["phone"])
-        out.update(title=t("readback"), value=flow["phone"], primary=button("yes", "send_otp"))
-        out["secondary"] = [button("fix")]
-        say("readback", spaced)
+        if flow.get("phone_saved"):
+            shown = mask("phone", flow["phone"])
+            out.update(title=t("phone_still").format(v=shown), memory=True,
+                       primary=button("yes", "use_saved"), secondary=[button("fix", "say_different")])
+            say(value=out["title"])
+        else:
+            out.update(title=t("readback"), value=flow["phone"], primary=button("yes", "send_otp"), secondary=[button("fix")])
+            say("readback")
+            say(value=" ".join(flow["phone"]))
     elif stage == "captcha":
         out["title"] = t("expired" if flow.get("recovering") else "captcha")
         out["drawer"] = {"kind": "captcha", "title": t("captcha"), "image": flow["captcha"],
@@ -1151,8 +1387,9 @@ def screen(session):
         form = form_of(flow)
         fid = form["fields"][flow["idx"]]
         field = RULES["fields"][fid]
-        out["progress"] = f'{flow["idx"] + 1} / {len(form["fields"])}'
-        out["title"] = tr(field["label"], lang)
+        n, total = flow["idx"] + 1, len(form["fields"])
+        out.update(step=t("question_of").format(n=n, total=total), progress=[n, total], panel=form_panel(flow, lang),
+                   title=label_of(fid, lang), help={"key": "help." + fid, "text": static_prompt("help." + fid, lang)})
         if field.get("sensitive"):
             out["tag"] = t("voluntary" if fid in form["voluntary"] else "mandatory")
         if stage == "ask":
@@ -1171,32 +1408,42 @@ def screen(session):
         else:
             shown = mask(fid, flow["pending"])
             out.update(value=shown, primary=button("yes"), secondary=[button("fix")])
+            if field.get("sensitive"):
+                out["reveal"] = fid
             if flow.get("from_profile"):
-                out["body"] = [t("saved_value")]
-            say("readback", " ".join(shown) if field.get("sensitive") else shown)
+                out.update(memory=True, body=[t("saved_value")], primary=button("yes", "use_saved"),
+                           secondary=[button("fix", "say_different")])
+            say("readback")
+            say(value=" ".join(shown) if field.get("sensitive") else shown, private=bool(field.get("sensitive")))
         if fid == "state" and form.get("sir") and stage == "field_confirm":
             out["body"].append(tr(RULES["sir"]["status_text"][sir_status(flow["pending"])], lang))
     elif stage == "upload":
-        out["title"] = t("upload")
+        out.update(title=t("upload"), step=t("proof_label"), panel=form_panel(flow, lang))
         out["drawer"] = {"kind": "upload", "title": t("upload"), "limits": form_of(flow)["upload"],
-                         "primary": button("upload", "upload_btn"), "secondary": [button("skip_upload", "skip")]}
+                         "primary": button("upload", "upload_doc"), "secondary": [button("skip_upload", "skip"), button("back")]}
         say("upload")
     elif stage in ("ready", "review"):
         form = form_of(flow)
-        out["summary"] = [{"id": f, "label": tr(RULES["fields"][f]["label"], lang), "value": mask(f, flow["answers"].get(f))}
+        total = len(form["fields"])
+        out["step"] = t("final_step")
+        out["summary"] = [{"id": f, "label": label_of(f, lang), "value": mask(f, flow["answers"].get(f)),
+                           "sensitive": bool(RULES["fields"][f].get("sensitive") and flow["answers"].get(f))}
                           for f in form["fields"]]
-        out["summary"].append({"id": "", "label": t("phone"), "value": mask("phone", flow["phone"])})
+        out["summary"].append({"id": "", "label": label_of("phone", lang), "value": mask("phone", flow["phone"])})
+        out["summary"].append({"id": "", "label": t("proof_label"), "value": t("st_uploaded" if flow.get("upload") else "not_added")})
         out["fix_label"] = t("fix")
         if form.get("sir"):
             out["body"] = [tr(RULES["sir"]["status_text"][sir_status(flow["answers"].get("state"))], lang)]
             if sir_status(flow["answers"].get("state")) != "unknown":
                 out["details"] = RULES["sir"]["litigation_notes"]
         if stage == "ready":
-            out.update(title=t("ready"), primary=button("fill"))
+            out.update(title=t("ready"), primary=button("fill"), progress=[total, total], panel=form_panel(flow, lang))
             say("ready")
         else:
-            out.update(title=t("review"), screenshot=flow.get("shot"))
-            say("review", ". ".join(f'{r["label"]}: {r["value"]}' for r in out["summary"]))
+            out.update(title=t("final_title"), screenshot=flow.get("shot"))
+            out["body"] = [t("final_sub")] + out["body"]
+            say("review")
+            say(value=". ".join(f'{r["label"]}: {r["value"]}' for r in out["summary"] if not r.get("sensitive")))
             if mode == "demo":
                 out.update(banner=t("demo_only"), primary=button("finish", "finish_demo"))
             else:
@@ -1209,12 +1456,34 @@ def screen(session):
         out["drawer"] = {"kind": "alert", "title": t("stuck"), "image": flow.get("shot"),
                          "primary": button("practice") if practice else button("try_again"),
                          "secondary": ([button("try_again")] if practice else []) + [button("home")],
-                         "link": form_of(flow)["live_url"]}
+                         "link": official_url(flow)}
         say("stuck")
     elif stage == "done":
         out.update(title=t(flow["message"]), primary=button("home"), value=flow.get("reference"))
         say(flow["message"])
+    if flow.pop("say_help", None) and out.get("help"):
+        out["say"] = [{"key": out["help"]["key"], "text": out["help"]["text"]}]
+    agreed = bool(session.get("voice_ok"))
+    out["voice"] = {"engine": "sarvam" if sarvam.enabled() else "browser", "agreed": agreed, "listen": can_listen(flow),
+                    "consent": t("voice_sarvam" if sarvam.enabled() else "voice_browser")}
+    # The browser asks for audio by position (/api/say/N), so no text ever travels in a URL.
+    speech = out["say"] + ([{"key": out["help"]["key"], "text": out["help"]["text"]}] if out.get("help") else [])
+    session["speech"] = [dict(item, lang=lang) for item in speech]
+    if out.get("help"):
+        out["help"]["index"] = len(speech) - 1
+    for index, item in enumerate(out["say"]):
+        item["index"] = index
+    session["turn"] = out["turn"] = session.get("turn", 0) + 1
     return out
+
+
+def revealed(flow, fid):
+    """Unmask one ID/bank value on the user's explicit tap. Never an OTP, never spoken or logged."""
+    if not RULES["fields"].get(fid, {}).get("sensitive"):
+        return ""
+    if flow["stage"] == "field_confirm" and form_of(flow)["fields"][flow["idx"]] == fid:
+        return flow.get("pending", "")
+    return flow["answers"].get(fid, "") if flow["stage"] in ("ready", "review") else ""
 
 
 # ---------------------------------------------------------------- web app
@@ -1236,15 +1505,15 @@ def headers(response):
     ancestors = "'self'" if mock else "'none'"
     response.headers["Content-Security-Policy"] = (
         f"default-src 'none'; script-src 'nonce-{g.nonce}'; style-src 'nonce-{g.nonce}'; img-src 'self' data: blob:; "
-        f"media-src 'self'; connect-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors {ancestors}")
+        f"media-src 'self' blob:; connect-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors {ancestors}")
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN" if mock else "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Permissions-Policy"] = "microphone=(self), camera=(self), geolocation=()"
     response.headers["Strict-Transport-Security"] = "max-age=31536000"
     response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
-    if not request.path.startswith("/tts/"):
-        response.headers["Cache-Control"] = "no-store"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["Cache-Control"] = "no-store"
     if g.new_sid:
         response.set_cookie("sid", g.new_sid, httponly=True, secure=True, samesite="Lax", path="/")
     return response
@@ -1298,6 +1567,10 @@ def api_act():
     try:
         if data.get("lang") in ("en", "hi", "te", "ta"):
             session["flow"]["lang"] = data["lang"]
+        if action in ("voice_ok", "voice_off"):
+            session["voice_ok"] = action == "voice_ok"
+        if action == "reveal":
+            return jsonify(revealed=revealed(session["flow"], str(data.get("value", ""))), csrf=session["csrf"])
         if action == "logout":
             lang = session["flow"]["lang"]
             destroy(session)
@@ -1313,13 +1586,30 @@ def api_act():
             for other in mine:
                 destroy(other)
             session = new_session(new_flow(lang))
-        elif action != "state":
+        elif action not in ("state", "voice_ok", "voice_off"):
+            data.pop("spoken", None)  # only converse() may set it
             act(session, action, data)
         out = screen(session)
         out["csrf"] = session["csrf"]
+        if action == "voice":
+            out["command"] = command_of(str(data.get("value", "")))
         return jsonify(out)
     finally:
         lock.release()
+
+
+@app.get("/api/live")
+def api_live():
+    """Watch-only picture of this session's server-side browser. Takes no lock, so filling is visible."""
+    session = current_session(touch=False)
+    portal = session and session["portal"]
+    if not portal or not allow_rate(("live", session["sid"]), 900):
+        return "", 204
+    try:
+        shot = run(portal.screenshot(mask_all=session["flow"].get("stage") == "intervention"), 10)
+    except Stuck:
+        shot = None
+    return Response(shot, mimetype="image/jpeg") if shot else ("", 204)
 
 
 def strip_jpeg_metadata(blob):
@@ -1360,22 +1650,69 @@ def api_upload():
         return jsonify(out)
 
 
-_tts_cache = {}
+_tts_cache = {}  # fixed prompts only, never user data
 
 
-@app.get("/tts/<lang>/<key>")
-def tts(lang, key):
-    phrase = static_prompt(key, lang) if lang in ("en", "hi", "te", "ta") else None
-    if not phrase:
+@app.get("/api/say/<int:index>")
+def api_say(index):
+    """Sarvam audio for item N of the current screen. Any failure: the browser reads the text itself."""
+    session = current_session(touch=False)
+    speech = (session or {}).get("speech") or []
+    if not sarvam.enabled() or index >= len(speech):
         abort(404)
-    if (lang, key) not in _tts_cache:
+    item = speech[index]
+    static = bool(item.get("key"))
+    if not static and (item.get("private") or not sarvam.SPEAK_PERSONAL or not session.get("voice_ok")):
+        abort(404)
+    cached = _tts_cache.get((item["lang"], item["text"])) if static else None
+    if not cached:
+        if not (allow_rate(("tts", session["sid"]), 200) and allow_rate(("tts-ip", request.remote_addr), 400)):
+            abort(429)
         try:
-            buffer = io.BytesIO()
-            gTTS(phrase, lang=lang, tld="co.in", timeout=5).write_to_fp(buffer)
-            _tts_cache[(lang, key)] = buffer.getvalue()
-        except Exception:
-            abort(503)  # the browser falls back to speechSynthesis
-    return Response(_tts_cache[(lang, key)], mimetype="audio/mpeg", headers={"Cache-Control": "public, max-age=86400"})
+            cached = sarvam.speak(item["text"], item["lang"])
+        except Exception as exc:
+            log.warning("sarvam tts failed: %s", type(exc).__name__)
+            abort(503)
+        if static:
+            _tts_cache[(item["lang"], item["text"])] = cached
+    return Response(cached, mimetype="audio/mpeg")
+
+
+@app.post("/api/stt")
+def api_stt():
+    """One spoken turn: audio in memory -> Sarvam -> the same state machine as the buttons."""
+    session = api_session()
+    if not sarvam.enabled() or not session.get("voice_ok"):
+        abort(403)
+    if request.mimetype not in ("audio/webm", "audio/ogg", "audio/mp4", "audio/wav"):
+        abort(415)
+    if not (allow_rate(("stt", session["sid"]), 120) and allow_rate(("stt-ip", request.remote_addr), 300)):
+        abort(429)
+    if not session["lock"].acquire(timeout=1):
+        abort(409)
+    try:
+        flow = session["flow"]
+        if not can_listen(flow):  # server-side guard: no audio is forwarded around sensitive steps
+            abort(409)
+        if request.args.get("lang") in sarvam.LANGS:
+            flow["lang"] = request.args["lang"]
+        fid = current_field(flow) if flow["stage"] == "ask" else None
+        field = RULES["fields"].get(fid, {})
+        # names, addresses and places are matched in English letters
+        mode = "translit" if field.get("type") in ("name", "text") or fid in ("district", "assembly") else "transcribe"
+        terms = [o["value"] for o in options_for(field["options"], flow["answers"])] if field.get("type") == "select" else []
+        try:
+            said = sarvam.transcribe(request.get_data(cache=False), request.mimetype, flow["lang"], mode, terms)
+        except Exception as exc:
+            log.warning("sarvam stt failed: %s", type(exc).__name__)
+            said, flow["notice"] = None, "voice_down"
+        if said is not None:
+            converse(session, said[:300], {"spell": request.args.get("spell") == "1"})
+        out = screen(session)
+        out.update(csrf=session["csrf"], heard=said or "", command=command_of(said or ""), voice_failed=said is None)
+        return jsonify(out)
+    finally:
+        session["lock"].release()
 
 
 # ---------------------------------------------------------------- Google sign-in (code flow + PKCE)
@@ -1385,9 +1722,14 @@ def sign_in(session, subject):
     record = load_profile(user_id)
     lang = session["flow"]["lang"]
     destroy(session)
+    voice_ok = session.get("voice_ok")
     fresh = new_session(new_flow(lang))
-    fresh["user"] = {"id": user_id, "consent": bool(record), "profile": (record or {}).get("profile", {})}
-    fresh["flow"].update(mode="live", stage="intent" if record else "consent")
+    fresh["voice_ok"] = voice_ok
+    record = record or {}
+    fields = record.get("fields", ["name", "relative_name", "dob", "address"] if record else [])  # v1 records
+    current = bool(record) and set(saveable()) <= set(fields)  # ask again when the saved set grows
+    fresh["user"] = {"id": user_id, "consent": bool(record), "fields": fields, "profile": record.get("profile", {})}
+    fresh["flow"].update(mode="live", stage="intent" if current else "consent")
     return redirect("/")
 
 

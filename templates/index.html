@@ -4,45 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="csrf" content="{{ csrf }}">
-<title>Form Helper</title>
-<style nonce="{{ nonce }}">/* Tailwind CSS v3.4.17, MIT, compiled and inlined */{% raw %}*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.invisible{visibility:hidden}.fixed{position:fixed}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-0{bottom:0}.z-10{z-index:10}.z-20{z-index:20}.mx-auto{margin-left:auto}.mr-auto,.mx-auto{margin-right:auto}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.hidden{display:none}.h-7{height:1.75rem}.max-h-64{max-height:16rem}.max-h-96{max-height:24rem}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-7{width:1.75rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-full{max-width:100%}.max-w-xl{max-width:36rem}.translate-y-full{--tw-translate-y:100%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.divide-y-2>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(2px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(2px*var(--tw-divide-y-reverse))}.divide-black>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(0 0 0/var(--tw-divide-opacity,1))}.overflow-y-auto{overflow-y:auto}.break-words{overflow-wrap:break-word}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border-2{border-width:2px}.border-4{border-width:4px}.border-y-2{border-top-width:2px;border-bottom-width:2px}.border-b-4{border-bottom-width:4px}.border-t-2{border-top-width:2px}.border-black{--tw-border-opacity:1;border-color:rgb(0 0 0/var(--tw-border-opacity,1))}.border-red-800{--tw-border-opacity:1;border-color:rgb(153 27 27/var(--tw-border-opacity,1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-red-800{--tw-bg-opacity:1;background-color:rgb(153 27 27/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-yellow-100{--tw-bg-opacity:1;background-color:rgb(254 249 195/var(--tw-bg-opacity,1))}.bg-yellow-200{--tw-bg-opacity:1;background-color:rgb(254 240 138/var(--tw-bg-opacity,1))}.bg-yellow-300{--tw-bg-opacity:1;background-color:rgb(253 224 71/var(--tw-bg-opacity,1))}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-32{padding-bottom:8rem}.pb-40{padding-bottom:10rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-base{font-size:1rem;line-height:1.5rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.leading-relaxed{line-height:1.625}.text-black{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.text-red-900{--tw-text-opacity:1;color:rgb(127 29 29/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.disabled\:opacity-50:disabled{opacity:.5}{% endraw %}</style>
+<title>Saarthi</title>
+<style nonce="{{ nonce }}">{% raw %}/*TW*//* Tailwind CSS v3.4.17, MIT */*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}body{--tw-bg-opacity:1;background-color:rgb(250 248 244/var(--tw-bg-opacity,1));font-size:1.125rem;line-height:1.75rem;line-height:1.625;--tw-text-opacity:1;color:rgb(23 23 23/var(--tw-text-opacity,1))}h1,h2,h3{font-family:Georgia,"Noto Serif",Times New Roman,serif}.btn-primary{display:flex;width:100%;align-items:center;justify-content:center;gap:.5rem;border-radius:.75rem;padding:1rem;text-align:center;font-size:1.25rem;line-height:1.75rem;font-weight:700}.btn-primary:disabled{opacity:.5}.btn-primary{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1));--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.btn-outline{display:flex;width:100%;align-items:center;justify-content:center;gap:.5rem;border-radius:.75rem;padding:1rem;text-align:center;font-size:1.25rem;line-height:1.75rem;font-weight:700}.btn-outline:disabled{opacity:.5}.btn-outline{border-width:2px;--tw-border-opacity:1;border-color:rgb(29 78 216/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.btn-link,.btn-outline{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.btn-link{display:block;min-height:48px;width:100%;padding:.5rem;text-align:center;font-weight:700;text-decoration-line:underline}.btn-link:disabled{opacity:.5}.pill{display:inline-flex;min-height:44px;min-width:44px;align-items:center;justify-content:center;gap:.5rem;border-radius:9999px;border-width:1px;--tw-border-opacity:1;border-color:rgb(212 212 212/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1));padding:.25rem .75rem;font-size:1rem;line-height:1.5rem;font-weight:700}.pill:disabled{opacity:.5}@media (min-width:640px){.pill{padding:.5rem 1rem}}.card{border-radius:1rem;border-width:1px;--tw-border-opacity:1;border-color:rgb(229 229 229/var(--tw-border-opacity,1));--tw-bg-opacity:1;--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.card,.field{background-color:rgb(255 255 255/var(--tw-bg-opacity,1));padding:1rem}.field{width:100%;min-width:0;border-radius:.75rem;border-width:2px;--tw-border-opacity:1;border-color:rgb(38 38 38/var(--tw-border-opacity,1));--tw-bg-opacity:1;font-size:1.25rem;line-height:1.75rem}.badge-good{border-radius:9999px;border-width:1px;border-color:rgb(110 231 183/var(--tw-border-opacity,1));background-color:rgb(236 253 245/var(--tw-bg-opacity,1));color:rgb(6 95 70/var(--tw-text-opacity,1))}.badge-good,.badge-warn{display:inline-flex;align-items:center;gap:.25rem;padding:.25rem .75rem;font-size:.875rem;line-height:1.25rem;font-weight:700;--tw-border-opacity:1;--tw-bg-opacity:1;--tw-text-opacity:1}.badge-warn{border-radius:9999px;border-width:1px;border-color:rgb(252 211 77/var(--tw-border-opacity,1));background-color:rgb(255 251 235/var(--tw-bg-opacity,1));color:rgb(120 53 15/var(--tw-text-opacity,1))}.badge-plain{display:inline-flex;gap:.25rem;border-radius:9999px;border-width:1px;padding:.25rem .75rem;font-size:.875rem;line-height:1.25rem;font-weight:700;--tw-border-opacity:1;border-color:rgb(212 212 212/var(--tw-border-opacity,1));background-color:rgb(245 245 245/var(--tw-bg-opacity,1));color:rgb(38 38 38/var(--tw-text-opacity,1))}.\!mic,.badge-plain{align-items:center;--tw-bg-opacity:1;--tw-text-opacity:1}.\!mic{margin-left:auto;margin-right:auto;display:flex;height:7rem;width:7rem;touch-action:none;-webkit-user-select:none;-moz-user-select:none;user-select:none;justify-content:center;border-radius:9999px;background-color:rgb(29 78 216/var(--tw-bg-opacity,1));color:rgb(255 255 255/var(--tw-text-opacity,1));--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(14px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000);--tw-ring-opacity:1;--tw-ring-color:rgb(191 219 254/var(--tw-ring-opacity,1))}.\!mic:disabled{opacity:.5}.mic{margin-left:auto;margin-right:auto;display:flex;height:7rem;width:7rem;touch-action:none;-webkit-user-select:none;-moz-user-select:none;user-select:none;align-items:center;justify-content:center;border-radius:9999px;--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1));--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1));--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(14px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000);--tw-ring-opacity:1;--tw-ring-color:rgb(191 219 254/var(--tw-ring-opacity,1))}.mic:disabled{opacity:.5}.mic-on{--tw-bg-opacity:1;background-color:rgb(185 28 28/var(--tw-bg-opacity,1));--tw-ring-opacity:1;--tw-ring-color:rgb(254 202 202/var(--tw-ring-opacity,1))}@media (prefers-reduced-motion:no-preference){.mic-on{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}}.tab{flex:1 1 0%;padding-top:1rem;padding-bottom:1rem;text-align:center;font-size:1.125rem;line-height:1.75rem;font-weight:700;--tw-text-opacity:1;color:rgb(82 82 82/var(--tw-text-opacity,1))}.tab-on{border-top-width:4px;--tw-border-opacity:1;border-color:rgb(29 78 216/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1));--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.visible{visibility:visible}.invisible{visibility:hidden}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-0{bottom:0}.top-0{top:0}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.order-last{order:9999}.mx-3{margin-left:.75rem;margin-right:.75rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:.5rem}.mr-auto{margin-right:auto}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-2{height:.5rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.max-h-56{max-height:14rem}.max-h-80{max-height:20rem}.max-h-\[92vh\]{max-height:92vh}.min-h-\[44px\]{min-height:44px}.min-h-\[60vh\]{min-height:60vh}.min-h-screen{min-height:100vh}.w-12{width:3rem}.w-6{width:1.5rem}.w-9{width:2.25rem}.w-\[min\(92vw\2c 28rem\)\]{width:min(92vw,28rem)}.w-full{width:100%}.min-w-0{min-width:0}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.translate-y-full{--tw-translate-y:100%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.gap-1{gap:.25rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-neutral-200>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(229 229 229/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.break-words{overflow-wrap:break-word}.break-all{word-break:break-all}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-blue-700{--tw-border-opacity:1;border-color:rgb(29 78 216/var(--tw-border-opacity,1))}.border-neutral-200{--tw-border-opacity:1;border-color:rgb(229 229 229/var(--tw-border-opacity,1))}.border-neutral-300{--tw-border-opacity:1;border-color:rgb(212 212 212/var(--tw-border-opacity,1))}.border-neutral-700{--tw-border-opacity:1;border-color:rgb(64 64 64/var(--tw-border-opacity,1))}.bg-\[\#faf8f4\]{--tw-bg-opacity:1;background-color:rgb(250 248 244/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-blue-700{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1))}.bg-neutral-100{--tw-bg-opacity:1;background-color:rgb(245 245 245/var(--tw-bg-opacity,1))}.bg-neutral-200{--tw-bg-opacity:1;background-color:rgb(229 229 229/var(--tw-bg-opacity,1))}.bg-red-800{--tw-bg-opacity:1;background-color:rgb(153 27 27/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.fill-blue-700{fill:#1d4ed8}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-24{padding-bottom:6rem}.pb-\[env\(safe-area-inset-bottom\)\]{padding-bottom:env(safe-area-inset-bottom)}.pt-4{padding-top:1rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-neutral-600{--tw-text-opacity:1;color:rgb(82 82 82/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.backdrop\:bg-black\/60::backdrop{background-color:rgba(0,0,0,.6)}@media (min-width:640px){.sm\:order-none{order:0}.sm\:mr-auto{margin-right:auto}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:w-auto{width:auto}.sm\:gap-2{gap:.5rem}.sm\:px-3{padding-left:.75rem;padding-right:.75rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}}@media (min-width:1024px){.lg\:sticky{position:sticky}.lg\:top-24{top:6rem}.lg\:block{display:block}.lg\:grid{display:grid}.lg\:hidden{display:none}.lg\:h-\[calc\(100vh-8rem\)\]{height:calc(100vh - 8rem)}.lg\:min-h-0{min-height:0}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:gap-4{gap:1rem}.lg\:px-0{padding-left:0;padding-right:0}.lg\:px-4{padding-left:1rem;padding-right:1rem}.lg\:pb-4{padding-bottom:1rem}}/*/TW*/{% endraw %}</style>
 </head>
-<body class="min-h-screen bg-white text-black text-xl leading-relaxed">
-<header class="flex flex-wrap items-center gap-2 border-b-4 border-black px-4 py-3">
-  <h1 id="app-title" class="mr-auto text-2xl font-extrabold">Form Helper</h1>
-  <select id="lang" aria-label="Language" class="rounded-lg border-2 border-black bg-white p-2">
-    <option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option>
-  </select>
-  <button id="delete" type="button" class="hidden underline p-2"></button>
-  <button id="logout" type="button" class="underline p-2"></button>
+<body class="min-h-screen overflow-x-hidden">
+<header class="sticky top-0 z-10 border-b border-neutral-200 bg-[#faf8f4]">
+  <div class="flex flex-wrap items-center gap-1 px-2 py-2 sm:gap-2 sm:px-3">
+    <button id="back" type="button" class="pill hidden"></button>
+    <h1 class="mr-auto flex items-center gap-1 text-xl font-bold sm:gap-2 sm:text-2xl">
+      <span aria-hidden="true" class="hidden h-9 w-9 items-center sm:flex justify-center rounded-lg bg-blue-700 text-white">◎</span><span id="app-title">Saarthi</span>
+    </h1>
+    <p id="step" class="order-last w-full text-center text-base font-bold sm:order-none sm:mr-auto sm:w-auto"></p>
+    <button id="hear" type="button" class="pill"></button>
+    <select id="lang" aria-label="Language" class="pill">
+      <option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option>
+    </select>
+    <button id="account-btn" type="button" class="pill hidden"></button>
+    <button id="logout" type="button" class="pill"></button>
+  </div>
+  <div id="bar" class="mx-3 mb-2 hidden h-2 overflow-hidden rounded-full bg-neutral-200"><svg class="h-2 w-full" preserveAspectRatio="none" viewBox="0 0 100 2" aria-hidden="true"><rect id="bar-fill" class="fill-blue-700" x="0" y="0" height="2" width="0"/></svg></div>
 </header>
 
-<main class="mx-auto max-w-xl space-y-4 px-4 py-5 pb-32">
-  <p id="practice" class="hidden rounded-lg border-4 border-black bg-yellow-300 p-2 text-center font-extrabold">PRACTICE PORTAL</p>
-  <p id="banner" class="hidden rounded-lg bg-red-800 p-3 text-center text-2xl font-extrabold text-white"></p>
-  <p id="notice" role="alert" class="hidden rounded-lg border-4 border-red-800 p-3 font-bold text-red-900"></p>
-  <div id="screen" aria-live="polite" class="space-y-4"></div>
-  <button id="hear" type="button" class="underline p-2"></button>
+<main class="mx-auto max-w-7xl pb-24 lg:grid lg:grid-cols-2 lg:gap-4 lg:px-4 lg:pb-4">
+  <section id="copilot" class="min-w-0 space-y-4 px-4 py-4">
+    <p id="practice" class="badge-warn hidden w-full justify-center"></p>
+    <p id="banner" class="hidden rounded-xl bg-red-800 p-3 text-center text-xl font-bold text-white"></p>
+    <p id="notice" role="alert" class="hidden rounded-xl border-2 border-amber-500 bg-amber-50 p-3 font-bold"></p>
+    <div id="screen" aria-live="polite" class="mx-auto max-w-xl space-y-4"></div>
+    <footer class="mx-auto max-w-xl space-y-1 pt-6 text-center text-sm text-neutral-600">
+      <p id="privacy" class="font-bold"></p><p id="trust"></p><p id="disclaimer"></p>
+    </footer>
+  </section>
+
+  <aside id="portal" class="hidden min-w-0 px-4 py-4 lg:block lg:px-0">
+    <div class="flex flex-col overflow-hidden rounded-2xl border-2 border-neutral-700 bg-white lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]">
+      <div class="flex items-center gap-2 border-b border-neutral-200 bg-neutral-100 p-2">
+        <p id="url" class="min-w-0 flex-1 truncate rounded-full bg-white px-3 py-1 text-base"></p>
+        <span id="live-badge" class="badge-good hidden"></span>
+      </div>
+      <p id="filling" class="hidden bg-blue-700 p-2 text-center font-bold text-white"></p>
+      <div class="min-h-[60vh] flex-1 overflow-y-auto bg-blue-50 lg:min-h-0">
+        <img id="live" class="mx-auto hidden w-full max-w-md" alt="Portal">
+        <div id="portal-empty" class="space-y-3 p-4"></div>
+      </div>
+      <div class="space-y-1 border-t border-neutral-200 p-2 text-center text-sm">
+        <p id="watch-note"></p>
+        <a id="official" class="hidden font-bold text-blue-800 underline" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+    </div>
+  </aside>
 </main>
 
-<footer class="mx-auto max-w-xl space-y-1 border-t-2 border-black px-4 py-3 pb-40 text-base">
-  <p id="trust"></p>
-  <p id="disclaimer"></p>
-</footer>
+<nav class="fixed inset-x-0 bottom-0 z-10 flex border-t border-neutral-300 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+  <button id="tab-copilot" type="button" class="tab tab-on"></button>
+  <button id="tab-portal" type="button" class="tab"></button>
+</nav>
 
-<div id="shade" class="fixed inset-0 z-10 hidden bg-black/60"></div>
+<div id="shade" class="fixed inset-0 z-20 hidden bg-black/60"></div>
 <section id="drawer" role="dialog" aria-modal="true" aria-label="Action needed"
-  class="fixed inset-x-0 bottom-0 z-20 mx-auto max-h-[90vh] max-w-xl translate-y-full space-y-4 overflow-y-auto rounded-t-3xl border-4 border-black bg-white p-5 transition-transform duration-300 invisible"></section>
+  class="invisible fixed inset-x-0 bottom-0 z-30 mx-auto max-h-[92vh] max-w-xl translate-y-full space-y-4 overflow-y-auto rounded-t-3xl border-2 border-neutral-300 bg-white p-5 shadow-2xl transition-transform duration-300"></section>
+
+<dialog id="account" class="w-[min(92vw,28rem)] space-y-3 rounded-2xl p-5 backdrop:bg-black/60"></dialog>
+<dialog id="consent" class="w-[min(92vw,28rem)] space-y-3 rounded-2xl p-5 backdrop:bg-black/60"></dialog>
 
 <script nonce="{{ nonce }}">
 'use strict';
 const $ = id => document.getElementById(id);
 const SPEECH = {en: 'en-IN', hi: 'hi-IN', te: 'te-IN', ta: 'ta-IN'};
-const BIG = 'block w-full rounded-2xl border-4 border-black bg-black px-4 py-5 text-center text-2xl font-extrabold text-white disabled:opacity-50';
-const SMALL = 'block w-full rounded-xl p-3 text-center font-bold underline disabled:opacity-50';
-const FIELD = 'w-full rounded-xl border-4 border-black bg-white p-4 text-2xl';
 let csrf = document.querySelector('meta[name=csrf]').content;
-let view = null, busy = false, audio = null, speechToken = 0;
+let view = null, busy = false, talking = false, silent = 0, mic = null, spell = false, shotUrl = '', pollTimer = null;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -50,149 +80,288 @@ function el(tag, className, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+function button(className, label, onclick) {
+  const b = el('button', className, label);
+  b.type = 'button';
+  b.onclick = onclick;
+  return b;
+}
 
-// ---- voice (swappable): STT = Web Speech API; TTS = server gTTS for fixed prompts, browser voice for user data
+// ---------------------------------------------------------------- voice: Sarvam via our server, else the browser
 const Voice = {
+  token: 0, active: null, player: new Audio(), recorder: null, recognition: null, context: null, stream: null,
+  Recognition: window.SpeechRecognition || window.webkitSpeechRecognition,
+  available() {
+    if (view && view.voice.engine === 'sarvam') return !!(window.MediaRecorder && navigator.mediaDevices);
+    return !!this.Recognition;
+  },
+  // must run inside a tap: phones only allow later audio and recording after that
+  unlock() {
+    if (this.context) { this.context.resume(); return; }
+    this.context = new (window.AudioContext || window.webkitAudioContext)();
+    const wav = new Uint8Array(46);
+    new DataView(wav.buffer).setUint32(0, 0x52494646);
+    [[4, 38], [16, 16], [24, 8000], [28, 16000], [40, 2]].forEach(([at, v]) => new DataView(wav.buffer).setUint32(at, v, true));
+    [[8, 'WAVEfmt '], [36, 'data']].forEach(([at, s]) => [...s].forEach((c, i) => { wav[at + i] = c.charCodeAt(0); }));
+    [[20, 1], [22, 1], [32, 2], [34, 16]].forEach(([at, v]) => new DataView(wav.buffer).setUint16(at, v, true));
+    this.player.src = URL.createObjectURL(new Blob([wav], {type: 'audio/wav'}));
+    this.player.play().catch(() => {});
+  },
   stop() {
-    speechToken++;
-    if (audio) audio.pause();
+    this.token++;
+    this.player.pause();
     if (window.speechSynthesis) speechSynthesis.cancel();
+    if (this.recorder && this.recorder.state !== 'inactive') this.recorder.stop();
+    if (this.recognition) this.recognition.abort();
+    this.active = null;
   },
   local(text, lang) {
     return new Promise(done => {
       if (!window.speechSynthesis) return done();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = SPEECH[lang]; u.rate = 0.9;
-      // prefer an on-device voice so user data is not sent to a network voice
       const onDevice = speechSynthesis.getVoices().find(v => v.localService && v.lang.replace('_', '-').startsWith(lang));
-      if (onDevice) u.voice = onDevice; u.onend = u.onerror = done;
+      if (onDevice) u.voice = onDevice;
+      u.onend = u.onerror = done;
       speechSynthesis.speak(u);
     });
   },
-  prompt(key, text, lang) {
+  one(item, v) {
+    if (v.voice.engine !== 'sarvam' || item.private) return this.local(item.text, v.lang);
     return new Promise(done => {
-      audio = new Audio('/tts/' + lang + '/' + key);
       let fell = false;
-      const fallback = () => { if (!fell) { fell = true; this.local(text, lang).then(done); } };
-      audio.onended = done; audio.onpause = done; audio.onerror = fallback;
-      audio.play().catch(e => (e.name === 'NotAllowedError' ? done() : fallback()));
+      const fallback = () => { if (!fell) { fell = true; this.local(item.text, v.lang).then(done); } };
+      this.player.onended = done; this.player.onpause = done; this.player.onerror = fallback;
+      this.player.src = '/api/say/' + item.index + '?v=' + v.turn;
+      this.player.play().catch(e => (e.name === 'NotAllowedError' ? done() : fallback()));
     });
   },
-  async say(list, lang) {
+  async say(list, v) {
     this.stop();
-    const token = speechToken;
+    const token = this.token;
+    paint('speaking');
     for (const item of list) {
-      if (token !== speechToken) return;
-      if (item.key) await this.prompt(item.key, item.text, lang);
-      else await this.local(item.text, lang);
+      if (token !== this.token) return false;
+      await this.one(item, v);
     }
+    if (token === this.token) paint('idle');
+    return token === this.token;
   },
-  Recognition: window.SpeechRecognition || window.webkitSpeechRecognition,
-  listen(lang, onResult, onFail) {
-    this.stop();
-    const rec = new this.Recognition();
-    let heard = false;
-    rec.lang = SPEECH[lang]; rec.interimResults = false; rec.maxAlternatives = 1;
-    rec.onresult = e => { heard = true; onResult(e.results[0][0].transcript, e.results[0][0].confidence); };
-    rec.onend = () => { if (!heard) onFail(); };
-    rec.start();
+  // records one turn; ends 1.3 s after the speaker pauses
+  async record() {
+    const token = this.token;
+    this.stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true}});
+    if (token !== this.token) { this.stream.getTracks().forEach(t => t.stop()); return {cancelled: true}; }
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
+    const recorder = this.recorder = new MediaRecorder(this.stream, type ? {mimeType: type} : {});
+    const chunks = [], analyser = this.context.createAnalyser(), source = this.context.createMediaStreamSource(this.stream);
+    source.connect(analyser);
+    const samples = new Uint8Array(analyser.fftSize), started = Date.now();
+    let spoke = false, quietSince = 0, byHand = false;
+    this.active = () => { byHand = true; this.active = null; if (recorder.state !== 'inactive') recorder.stop(); };
+    const watch = setInterval(() => {
+      analyser.getByteTimeDomainData(samples);
+      const loud = Math.sqrt(samples.reduce((sum, s) => sum + (s - 128) ** 2, 0) / samples.length) > 4;
+      if (loud) { spoke = true; quietSince = 0; } else if (spoke && !quietSince) quietSince = Date.now();
+      if ((quietSince && Date.now() - quietSince > 1300) || (!spoke && Date.now() - started > 7000) || Date.now() - started > 25000) {
+        if (recorder.state !== 'inactive') recorder.stop();
+      }
+    }, 100);
+    recorder.ondataavailable = e => chunks.push(e.data);
+    const done = new Promise(resolve => { recorder.onstop = resolve; });
+    recorder.start();
+    await done;
+    this.active = null;
+    clearInterval(watch);
+    source.disconnect();
+    this.stream.getTracks().forEach(t => t.stop());
+    if (token !== this.token) return {cancelled: true};
+    if (!spoke && !byHand) return {silence: true};
+    return {blob: new Blob(chunks, {type: recorder.mimeType.split(';')[0]})};
+  },
+  recognise(lang) {
+    return new Promise(resolve => {
+      const token = this.token, rec = this.recognition = new this.Recognition();
+      let result = null, error = '';
+      rec.lang = SPEECH[lang]; rec.interimResults = false; rec.maxAlternatives = 1;
+      rec.onresult = e => { result = {value: e.results[0][0].transcript, confidence: e.results[0][0].confidence}; };
+      rec.onerror = e => { error = e.error; };
+      rec.onend = () => { this.active = null; resolve(token !== this.token ? {cancelled: true} : result || (['', 'no-speech'].includes(error) ? {silence: true} : {error})); };
+      this.active = () => rec.stop();
+      rec.start();
+    });
   }
 };
 
-async function api(body) {
-  return request('/api/act', {'Content-Type': 'application/json'}, JSON.stringify({lang: $('lang').value || undefined, ...body}));
+// one conversational turn: listen, send, and render() speaks the reply and listens again
+async function listen() {
+  if (!view || !view.voice.listen || view.drawer || busy) return;
+  Voice.stop();
+  paint('listening');
+  let turn;
+  try {
+    turn = view.voice.engine === 'sarvam' ? await Voice.record() : await Voice.recognise(view.lang);
+  } catch (e) { turn = {error: e.name}; }
+  if (turn.cancelled) return;
+  if (turn.error) { stopTalking(); openTyping(); return notify(view.ui.voice_down); }
+  if (turn.silence) {
+    if (++silent >= 2) return stopTalking();  // do not keep the microphone open on an empty room
+    return listen();
+  }
+  silent = 0;
+  paint('thinking');
+  if (turn.blob) request('/api/stt?lang=' + view.lang + (spell ? '&spell=1' : ''), {'Content-Type': turn.blob.type}, turn.blob);
+  else api({action: 'voice', value: turn.value, confidence: turn.confidence, spell});
 }
+
+function stopTalking() { talking = false; Voice.stop(); paint('idle'); }
+
+function startTalking() {
+  if (!window.isSecureContext) { openTyping(); return notify(view.ui.mic_https); }
+  if (!Voice.available()) { openTyping(); return notify(view.ui.voice_down); }
+  Voice.unlock();
+  if (!view.voice.agreed) return askConsent();
+  talking = true; silent = 0;
+  listen();
+}
+
+function askConsent() {
+  const box = $('consent');
+  box.replaceChildren(el('h2', 'text-2xl font-bold', view.ui.voice_title), el('p', '', view.voice.consent),
+    button('btn-primary', view.ui.voice_yes, async () => {
+      box.close(); Voice.unlock();
+      talking = true; silent = 0;
+      await api({action: 'voice_ok'});
+    }),
+    button('btn-link', view.ui.voice_no, () => { box.close(); openTyping(); }));
+  box.showModal();
+}
+
+function paint(state) {
+  if (!mic) return;
+  mic.button.classList.toggle('mic-on', state === 'listening');
+  mic.label.textContent = {listening: view.ui.listening, thinking: view.ui.thinking, speaking: view.ui.speaking}[state] || view.ui.tap_speak;
+  mic.stop.classList.toggle('hidden', !talking);
+}
+
+function compact(id, icon, label) {
+  $(id).replaceChildren(el('span', '', icon), el('span', 'hidden sm:inline', label));
+  $(id).setAttribute('aria-label', label);
+}
+
+function notify(message) { $('notice').textContent = message || ''; show('notice', !!message); }
+
+// ---------------------------------------------------------------- server calls
+const api = body => request('/api/act', {'Content-Type': 'application/json'}, JSON.stringify({lang: $('lang').value || undefined, ...body}));
+const lockable = () => document.querySelectorAll('#screen button, #drawer button, #back, #logout, #account-btn');
+
 async function request(url, headers, body) {
   if (busy) return;
   busy = true;
-  document.querySelectorAll('button').forEach(b => { b.disabled = true; });
-  const slow = setTimeout(() => { $('notice').textContent = view ? view.ui.wait : '…'; $('notice').classList.remove('hidden'); }, 600);
+  Voice.stop();
+  lockable().forEach(b => { b.disabled = true; });
+  const slow = setTimeout(() => { notify(view ? view.ui.wait : '…'); $('filling').textContent = view ? view.ui.filling : '…'; show('filling', true); }, 600);
+  poll();
+  let data = null;
   try {
     const res = await fetch(url, {method: 'POST', headers: {'X-CSRF-Token': csrf, ...headers}, body, credentials: 'same-origin'});
     if (res.status === 401 || res.status === 403) { location.reload(); return; }
-    const data = await res.json();
-    clearTimeout(slow);
-    if (!res.ok) throw new Error(data.error);
+    data = await res.json();
+    if (!res.ok) { const message = data.error; data = null; throw new Error(message); }
     csrf = data.csrf;
-    render(data);
   } catch (e) {
-    clearTimeout(slow);
-    $('notice').textContent = 'Could not connect. Please try again.';
-    $('notice').classList.remove('hidden');
+    notify('Could not connect. Please try again.');
   } finally {
+    clearTimeout(slow);
+    show('filling', false);
     busy = false;
-    document.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    lockable().forEach(b => { b.disabled = false; });
+  }
+  if (data) {
+    if (data.command === 'stop' || data.voice_failed) talking = false;
+    render(data);
   }
 }
 
-// Builds an input with optional microphone; returns {nodes, read()}
-function buildInput(spec, onPrimary) {
-  const nodes = [];
-  let control, heard = null, confidence = 0, spell = false;
+// ---------------------------------------------------------------- building blocks
+function openTyping() {
+  document.querySelectorAll('[data-typing]').forEach(n => n.classList.remove('hidden'));
+  const box = document.querySelector('[data-typing] input, [data-typing] select');
+  if (box) box.focus();
+}
+
+// typed answer: input plus the screen's primary button
+function typed(spec, primary, host) {
+  let control;
   if (spec.options && spec.options.length) {
-    control = el('select', FIELD);
+    control = el('select', 'field');
     control.add(new Option('—', ''));
     spec.options.forEach(o => control.add(new Option(o, o)));
-    control.onchange = () => { heard = null; confidence = 0; };
   } else {
-    control = el('input', FIELD);
+    control = el('input', 'field');
     control.type = {tel: 'tel', secret: 'password', otp: 'password'}[spec.type] || 'text';
     if (spec.type === 'otp') { control.inputMode = 'numeric'; control.autocomplete = 'one-time-code'; control.maxLength = 8; }
     else control.autocomplete = 'off';
     control.placeholder = spec.placeholder || view.ui.type_here;
-    control.oninput = () => { heard = null; confidence = 0; };
-    control.onkeydown = e => { if (e.key === 'Enter') onPrimary(); };
   }
   control.setAttribute('aria-label', view.title || view.ui.type_here);
-  nodes.push(control);
-  const echo = el('p', 'font-bold');
-  nodes.push(echo);
-  if (spec.spell) {
-    const label = el('label', 'flex items-center gap-3');
-    const box = el('input', 'h-7 w-7');
-    box.type = 'checkbox';
-    box.onchange = () => { spell = box.checked; };
-    label.append(box, el('span', '', view.ui.spell));
-    nodes.push(label);
-  }
-  if (spec.mic && Voice.Recognition) {
-    const mic = el('button', 'block w-full rounded-2xl border-4 border-black bg-white p-4 text-2xl font-extrabold', '🎤 ' + view.ui.speak);
-    mic.type = 'button';
-    mic.onclick = () => {
-      mic.textContent = '● …';
-      const reset = () => { mic.textContent = '🎤 ' + view.ui.speak; };
-      Voice.listen(view.lang, (said, score) => {
-        reset();
-        // unclear audio: let the server re-prompt; nothing advances or is overwritten
-        if (score > 0 && score < 0.55) { api({action: primaryAction, value: said, confidence: score}); return; }
-        heard = said; confidence = score; echo.textContent = '“' + said + '”';
-        if (control.tagName === 'INPUT') control.value = said;
-        else control.value = '';
-      }, () => { reset(); echo.textContent = '…'; api({action: primaryAction, value: '', confidence: 0}); });
-    };
-    nodes.push(mic);
-  }
-  let primaryAction = 'answer';
-  return {nodes, set action(a) { primaryAction = a; },
-          read: () => ({value: heard !== null ? heard : control.value, confidence, spell})};
+  const send = button(spec.mic ? 'btn-outline' : 'btn-primary', primary.label, () => api({action: primary.action, value: control.value, spell}));
+  control.onkeydown = e => { if (e.key === 'Enter') send.click(); };
+  control.onfocus = () => stopTalking();
+  host.append(control, send);
 }
 
-function actionButton(spec, className, input) {
+function micBlock(root) {
+  const wrap = el('div', 'space-y-3 pt-4 text-center');
+  const round = el('button', 'mic');
+  round.type = 'button';
+  round.setAttribute('aria-label', view.ui.start_talking);
+  round.innerHTML = '<svg viewBox="0 0 24 24" class="h-12 w-12" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-2.1A8 8 0 0 0 20 12h-2Z"/></svg>';
+  // tap to start (tap again or pause to finish), or press, speak and release
+  let pressedAt = 0, handled = false;
+  const toggle = () => (Voice.active ? Voice.active() : startTalking());
+  round.onpointerdown = () => {
+    handled = view.voice.agreed;
+    pressedAt = handled && !Voice.active ? Date.now() : 0;
+    if (handled) toggle();
+  };
+  round.onpointerup = () => { if (pressedAt && Date.now() - pressedAt > 700 && Voice.active) Voice.active(); pressedAt = 0; };
+  round.onclick = e => {
+    if (Voice.context) Voice.context.resume();  // iOS only allows this from a click
+    if (!handled || e.detail === 0) toggle();
+    handled = false;
+  };
+  const label = el('p', 'text-xl font-bold', view.ui.tap_speak);
+  const stop = button('btn-link hidden', view.ui.stop_talking, stopTalking);
+  wrap.append(round, label, stop);
+  const typing = el('p', 'text-base', view.ui.prefer_typing + ' ');
+  typing.append(button('font-bold text-blue-800 underline min-h-[44px]', view.ui.type_instead, () => { stopTalking(); openTyping(); }));
+  wrap.append(typing);
+  root.append(wrap);
+  mic = {button: round, label, stop};
+}
+
+function actionButton(spec, className) {
   if (spec.href) {
     const link = el('a', className, spec.label);
     link.href = spec.href;
     return link;
   }
-  const button = el('button', className, spec.label);
-  button.type = 'button';
-  button.onclick = () => {
-    Voice.stop();
-    const body = {action: spec.action};
-    if (spec.confirm) body.confirm = spec.confirm;
-    if (input) Object.assign(body, input.read());
-    api(body);
-  };
-  return button;
+  return button(className, spec.label, () => api({action: spec.action, confirm: spec.confirm}));
+}
+
+function websites(list) {
+  const box = el('ul', 'space-y-2 text-left text-base');
+  list.forEach(site => {
+    const item = el('li', 'card min-w-0');
+    const a = el('a', 'block break-words font-bold text-blue-800 underline', site.name);
+    a.href = site.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    item.append(a, el('p', 'break-all text-sm text-neutral-600', site.url),
+      el('span', site.level === 'auto' ? 'badge-warn' : 'badge-plain', view.ui['level_' + site.level]));
+    box.append(item);
+  });
+  return box;
 }
 
 // Canvas re-encode: downscales to the form's limits and drops EXIF, all in memory.
@@ -215,138 +384,291 @@ async function normaliseImage(file, limits) {
   throw new Error('too large');
 }
 
-function renderDrawer(d) {
-  const drawer = $('drawer');
-  drawer.replaceChildren();
-  drawer.classList.toggle('translate-y-full', !d);
-  drawer.classList.toggle('invisible', !d);
-  $('shade').classList.toggle('hidden', !d);
-  if (!d) return;
-  drawer.append(el('h2', 'text-2xl font-extrabold', d.title));
-  if (d.image) {
-    const img = el('img', 'mx-auto max-h-96 max-w-full border-2 border-black');
-    img.src = d.image; img.alt = d.title;
-    drawer.append(img);
-  }
-  if (d.kind === 'upload') {
-    let chosen = null;
-    const picker = el('input', FIELD);
+function uploadControls(d, drawer) {
+  let chosen = null;
+  const info = el('p', 'font-bold'), holder = el('div'), row = el('div', 'grid grid-cols-2 gap-3');
+  const send = button('btn-primary', d.primary.label, () => {
+    if (chosen) request('/api/upload', {'Content-Type': 'image/jpeg'}, chosen);
+    else row.querySelector('button:last-of-type').click();
+  });
+  [['camera', 'environment'], ['choose_file', null]].forEach(([key, capture]) => {
+    const picker = el('input', 'hidden');
     picker.type = 'file'; picker.accept = 'image/*';
-    picker.setAttribute('aria-label', d.title);
-    const info = el('p', 'font-bold');
-    const holder = el('div');
-    const send = el('button', BIG, d.primary.label);
-    send.type = 'button';
-    send.onclick = () => {
-      if (chosen) request('/api/upload', {'Content-Type': 'image/jpeg'}, chosen);
-      else picker.click();
-    };
+    if (capture) { picker.capture = capture; picker.dataset.camera = '1'; }
     picker.onchange = async () => {
       chosen = null; holder.replaceChildren();
       if (!picker.files[0]) return;
       try {
         const out = await normaliseImage(picker.files[0], d.limits);
         chosen = out.blob;
-        out.canvas.className = 'mx-auto max-h-64 max-w-full border-2 border-black';
+        out.canvas.className = 'mx-auto max-h-56 max-w-full rounded-lg border';
         holder.append(out.canvas);
         info.textContent = Math.ceil(chosen.size / 1024) + ' KB / ' + d.limits.max_kb + ' KB';
       } catch (e) { info.textContent = '✖ JPEG / PNG'; }
     };
-    drawer.append(picker, holder, info, send);
-  } else {
-    let input = null;
-    const go = () => primary.click();
-    if (d.input) {
-      input = buildInput(d.input, go);
-      input.action = d.primary.action;
-      drawer.append(...input.nodes);
-    }
-    const primary = actionButton(d.primary, BIG, input);
-    drawer.append(primary);
+    row.append(button('btn-outline', view.ui[key], () => picker.click()), picker);
+  });
+  drawer.append(el('p', '', view.ui.proof_hint), row, holder, info, send);
+}
+
+function renderDrawer(d) {
+  const drawer = $('drawer');
+  drawer.replaceChildren();
+  drawer.classList.toggle('translate-y-full', !d);
+  drawer.classList.toggle('invisible', !d);
+  show('shade', !!d);
+  if (!d) return;
+  drawer.append(el('h2', 'text-2xl font-bold', d.title));
+  if (d.image) {
+    const img = el('img', 'mx-auto max-h-80 max-w-full rounded-lg border');
+    img.src = d.image; img.alt = d.title;
+    drawer.append(img);
   }
-  (d.secondary || []).forEach(s => drawer.append(actionButton(s, SMALL)));
+  if (d.kind === 'upload') uploadControls(d, drawer);
+  else if (d.input) typed(d.input, d.primary, drawer);
+  else drawer.append(actionButton(d.primary, 'btn-primary'));
+  (d.secondary || []).forEach(s => drawer.append(actionButton(s, 'btn-link')));
   if (d.link) {
-    const a = el('a', 'block break-all text-center underline', d.link);
+    const a = el('a', 'block break-all text-center text-base underline', d.link);
     a.href = d.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
     drawer.append(a);
   }
 }
 
-function render(v) {
-  view = v;
-  document.documentElement.lang = v.lang;
-  $('lang').value = v.lang;
-  $('app-title').textContent = v.ui.app_title;
-  document.title = v.ui.app_title;
-  $('logout').textContent = v.ui.logout;
-  $('delete').textContent = v.ui.delete;
-  $('delete').classList.toggle('hidden', !v.can_delete);
-  $('hear').textContent = '🔊 ' + v.ui.hear;
-  $('trust').textContent = v.ui.trust;
-  $('disclaimer').textContent = v.disclaimer;
-  $('practice').classList.toggle('hidden', !v.practice);
-  for (const [id, value] of [['banner', v.banner], ['notice', v.notice]]) {
-    $(id).textContent = value || '';
-    $(id).classList.toggle('hidden', !value);
-  }
+// "Tap to reveal": fetched on demand, shown for 15 seconds, never spoken
+function revealButton(fid, target, masked) {
+  let timer = null;
+  const b = button('pill', '🔒 ' + view.ui.reveal, async () => {
+    if (timer) return hide();
+    const res = await fetch('/api/act', {method: 'POST', headers: {'X-CSRF-Token': csrf, 'Content-Type': 'application/json'},
+      body: JSON.stringify({action: 'reveal', value: fid})});
+    const data = await res.json();
+    if (!data.revealed) return;
+    target.textContent = data.revealed;
+    b.textContent = view.ui.hide;
+    timer = setTimeout(hide, 15000);
+  });
+  function hide() { clearTimeout(timer); timer = null; target.textContent = masked; b.textContent = '🔒 ' + view.ui.reveal; }
+  return b;
+}
+
+function summaryCard(v) {
+  const list = el('dl', 'card divide-y divide-neutral-200');
+  v.summary.forEach(row => {
+    const wrap = el('div', 'flex flex-wrap items-center gap-2 py-3');
+    const text = el('div', 'mr-auto min-w-0');
+    const value = el('dd', 'break-words text-xl font-bold', row.value);
+    text.append(el('dt', 'text-sm text-neutral-600', row.label), value);
+    wrap.append(text);
+    if (row.sensitive) wrap.append(revealButton(row.id, value, row.value));
+    if (row.id) {
+      const edit = button('pill', '✎', () => api({action: 'edit', value: row.id}));
+      edit.setAttribute('aria-label', v.fix_label + ' ' + row.label);
+      wrap.append(edit);
+    }
+    list.append(wrap);
+  });
+  return list;
+}
+
+function panelCard(panel) {
+  const card = el('div', 'card space-y-2');
+  const head = el('div', 'flex flex-wrap items-center gap-2');
+  const titles = el('div', 'mr-auto');
+  titles.append(el('h3', 'text-xl font-bold', view.ui.your_form), el('p', 'text-sm text-neutral-600', panel.count));
+  head.append(titles, el('span', 'text-sm font-bold text-emerald-700', '● ' + view.ui.synced));
+  card.append(head);
+  const rows = el('dl', 'divide-y divide-neutral-200');
+  panel.rows.forEach(r => {
+    const wrap = el('div', 'flex items-center gap-2 py-2');
+    const text = el('div', 'mr-auto min-w-0');
+    text.append(el('dt', 'text-sm text-neutral-600', r.label), el('dd', 'break-words font-bold', r.value || r.status));
+    const tone = ['st_filled', 'st_memory', 'st_uploaded'].includes(r.kind) ? 'badge-good' : r.kind === 'st_proof' ? 'badge-warn' : 'badge-plain';
+    wrap.append(text, el('span', tone + ' shrink-0', r.status));
+    rows.append(wrap);
+  });
+  card.append(rows);
+  return card;
+}
+
+function renderScreen(v) {
   const root = $('screen');
   root.replaceChildren();
-  if (v.progress) root.append(el('p', 'font-bold', v.progress));
-  root.append(el('h2', 'text-3xl font-extrabold', v.title));
-  if (v.tag) root.append(el('p', 'inline-block rounded-lg border-2 border-black px-3 py-1 font-bold', v.tag));
-  (v.body || []).forEach(line => root.append(el('p', '', line)));
+  mic = null;
+  const home = v.screen === 'intent';
+  if (v.greeting) root.append(el('p', 'text-center text-neutral-600', v.greeting));
+  const head = el('div', v.progress || v.help ? 'card space-y-3' : 'space-y-3' + (home ? ' text-center' : ''));
+  if (v.help) head.append(el('p', 'text-base font-bold text-blue-800', '🔊 ' + v.ui.asks));
+  head.append(el('h2', 'break-words text-3xl font-bold', v.title));
+  if (v.tag) head.append(el('span', 'badge-warn', v.tag));
+  if (v.memory) head.append(el('span', 'badge-good', '🔖 ' + v.ui.saved_memory));
+  (v.body || []).forEach(line => head.append(el('p', '', line)));
+  if (v.value) {
+    const value = el('p', 'break-words rounded-xl border-2 border-blue-700 bg-blue-50 p-4 text-3xl font-bold', v.value);
+    head.append(value);
+    if (v.reveal) head.append(revealButton(v.reveal, value, v.value));
+  }
+  if (v.help) {
+    const text = el('p', 'hidden rounded-lg bg-blue-50 p-3', v.help.text);
+    head.append(button('pill', '❓ ' + v.ui.help_btn, () => {
+      text.classList.toggle('hidden');
+      if (!text.classList.contains('hidden')) Voice.say([{...v.help}], v);
+    }), text);
+  }
+  root.append(head);
   if (v.details) {
     const box = el('details');
     box.append(el('summary', 'font-bold underline', 'ⓘ SIR'), ...v.details.map(line => el('p', 'text-base', line)));
     root.append(box);
   }
-  if (v.value) root.append(el('p', 'break-words rounded-xl border-4 border-black bg-yellow-100 p-4 text-3xl font-extrabold', v.value));
-  if (v.hint) root.append(el('p', 'rounded-lg bg-yellow-200 p-2 font-bold', v.hint));
-  if (v.summary) {
-    const list = el('dl', 'divide-y-2 divide-black border-y-2 border-black');
-    v.summary.forEach(row => {
-      const wrap = el('div', 'flex items-start gap-2 py-2');
-      const text = el('div', 'mr-auto min-w-0');
-      text.append(el('dt', 'text-base', row.label), el('dd', 'break-words font-extrabold', row.value));
-      wrap.append(text);
-      if (row.id) {
-        const edit = el('button', 'text-base underline p-2', '✎');
-        edit.type = 'button'; edit.setAttribute('aria-label', v.fix_label + ' ' + row.label);
-        edit.onclick = () => api({action: 'edit', value: row.id});
-        wrap.append(edit);
-      }
-      list.append(wrap);
-    });
-    root.append(list);
+  if (v.hint) root.append(el('p', 'badge-warn', v.hint));
+  if (v.chips) {
+    const chips = el('div', 'flex flex-wrap justify-center gap-2');
+    v.chips.forEach(c => chips.append(button('pill', '“' + c.label + '”', () => api({action: 'pick', value: c.value}))));
+    root.append(chips);
   }
+  if (v.heard) root.append(el('p', 'text-center text-base text-neutral-600', v.ui.you_said + ': “' + v.heard + '”'));
+  if (v.summary && v.screen === 'review') root.append(summaryCard(v), el('p', 'text-base text-neutral-600', '🛡 ' + v.ui.ids_hidden));
   if (v.screenshot) {
-    const img = el('img', 'w-full border-4 border-black');
+    const img = el('img', 'w-full rounded-xl border-2 lg:hidden');
     img.src = v.screenshot; img.alt = v.title;
     root.append(img);
   }
-  let input = null;
-  const go = () => primary && primary.click();
-  let primary = null;
-  if (v.input) {
-    input = buildInput(v.input, go);
-    if (v.primary) input.action = v.primary.action;
-    root.append(...input.nodes);
+  if (v.summary && v.screen !== 'review') root.append(summaryCard(v));
+  const listenable = v.voice.listen && !v.drawer;
+  const confirming = ['confirm_form', 'phone_confirm', 'field_confirm', 'ready', 'review'].includes(v.screen);
+  if (v.input && listenable && Voice.available()) micBlock(root);
+  if (v.input && !v.drawer) {
+    const box = el('div', 'space-y-3' + (v.input.mic && v.voice.listen && Voice.available() && !v.notice ? ' hidden' : ''));
+    box.dataset.typing = '1';
+    typed(v.input, v.primary, box);
+    root.append(box);
+    if (v.input.spell) {
+      const label = el('label', 'flex items-center justify-center gap-3 text-base');
+      const check = el('input', 'h-6 w-6');
+      check.type = 'checkbox'; check.checked = spell;
+      check.onchange = () => { spell = check.checked; };
+      label.append(check, el('span', '', v.ui.spell));
+      root.append(label);
+    }
+  } else if (v.primary && !v.drawer) root.append(actionButton(v.primary, 'btn-primary'));
+  if (!v.drawer) (v.secondary || []).forEach(s => root.append(actionButton(s, v.help ? 'btn-outline' : 'btn-link')));
+  if (listenable && confirming && v.screen !== 'review' && Voice.available()) micBlock(root);
+  if (v.screen === 'review' && Voice.available()) {
+    const prompt = el('p', 'hidden text-center font-bold', v.ui.change_prompt);
+    const holder = el('div');
+    root.append(button('btn-link', v.ui.wrong_link, () => {
+      prompt.classList.remove('hidden');
+      holder.replaceChildren();
+      micBlock(holder);
+      holder.querySelector('p:last-child').classList.add('hidden');  // review has no typing box
+      Voice.local(v.ui.change_prompt, v.lang);
+    }), prompt, holder);
   }
-  if (v.primary && !v.drawer) {
-    primary = actionButton(v.primary, BIG, input);
-    root.append(primary);
+  if (v.panel) root.append(panelCard(v.panel));
+  if (home) {
+    const sites = el('details', 'card');
+    sites.append(el('summary', 'font-bold', v.ui.websites), websites(v.websites));
+    root.append(sites);
   }
-  if (!v.drawer) (v.secondary || []).forEach(s => root.append(actionButton(s, SMALL)));
+}
+
+function renderAccount(v) {
+  const box = $('account');
+  box.replaceChildren(el('h2', 'text-2xl font-bold', v.ui.saved_details));
+  const rows = el('dl', 'divide-y divide-neutral-200');
+  (v.account || []).forEach(r => {
+    const wrap = el('div', 'py-2');
+    wrap.append(el('dt', 'text-sm text-neutral-600', r.label), el('dd', 'break-words font-bold', r.value));
+    rows.append(wrap);
+  });
+  box.append((v.account || []).length ? rows : el('p', '', v.ui.nothing_saved),
+    button('btn-outline', v.ui.delete, () => { if (confirm(v.ui.delete + '?')) { box.close(); api({action: 'delete'}); } }),
+    button('btn-link', v.ui.close, () => box.close()));
+}
+
+function render(v) {
+  if (view && view.screen !== v.screen) tab('copilot');
+  if (!view || view.title !== v.title) spell = false;
+  view = v;
+  document.documentElement.lang = v.lang;
+  $('lang').value = v.lang;
+  $('app-title').textContent = v.ui.app_title;
+  document.title = v.ui.app_title;
+  compact('back', '←', v.ui.back);
+  show('back', v.back);
+  $('step').textContent = v.step || '';
+  show('bar', !!v.progress);
+  if (v.progress) $('bar-fill').setAttribute('width', 100 * v.progress[0] / v.progress[1]);
+  compact('hear', '🔊', v.ui.read_aloud);
+  $('logout').textContent = v.ui.logout;
+  compact('account-btn', '👤', v.ui.account + ' · ' + v.ui.signed_in);
+  show('account-btn', !!v.account);
+  renderAccount(v);
+  $('privacy').textContent = '🔒 ' + v.ui.privacy_line;
+  $('trust').textContent = v.ui.trust;
+  $('disclaimer').textContent = v.disclaimer;
+  $('practice').textContent = v.ui.practice_badge;
+  show('practice', v.practice);
+  $('banner').textContent = v.banner || ''; show('banner', !!v.banner);
+  notify(v.notice);
+  $('tab-copilot').textContent = '🎙 ' + v.ui.copilot_tab;
+  $('tab-portal').textContent = '🌐 ' + v.ui.portal_tab + (v.portal_url ? ' ●' : '');
+  $('url').textContent = v.portal_url ? '🔒 ' + v.portal_url : '—';
+  $('live-badge').textContent = '● ' + v.ui.live_view;
+  show('live-badge', !!v.portal_url);
+  $('watch-note').textContent = v.ui.watch_only;
+  $('official').textContent = v.ui.open_official;
+  if (v.official_url) $('official').href = v.official_url;
+  show('official', !!v.official_url);
+  $('portal-empty').replaceChildren(el('p', 'font-bold', v.ui.no_portal), el('h3', 'text-xl font-bold', v.ui.websites), websites(v.websites));
+  if (!v.portal_url) { $('live').removeAttribute('src'); show('live', false); show('portal-empty', true); }
+  renderScreen(v);
   renderDrawer(v.drawer);
   window.scrollTo(0, 0);
-  Voice.say(v.say || [], v.lang);
+  poll();
+  Voice.say(v.say || [], v).then(finished => { if (finished && talking && v === view) listen(); });
+}
+
+// ---------------------------------------------------------------- watch-only portal view
+function tab(name) {
+  const portal = name === 'portal';
+  $('copilot').classList.toggle('hidden', portal);
+  $('copilot').classList.toggle('lg:block', true);
+  $('portal').classList.toggle('hidden', !portal);
+  $('tab-portal').classList.toggle('tab-on', portal);
+  $('tab-copilot').classList.toggle('tab-on', !portal);
+  poll();
+}
+
+async function poll() {
+  clearTimeout(pollTimer);
+  const visible = !document.hidden && $('portal').offsetParent !== null;
+  if (visible && view && (view.portal_url || busy)) {
+    try {
+      const res = await fetch('/api/live', {credentials: 'same-origin'});
+      if (res.status === 200) {
+        const blob = await res.blob();
+        URL.revokeObjectURL(shotUrl);
+        shotUrl = URL.createObjectURL(blob);
+        $('live').src = shotUrl;
+        show('live', true); show('portal-empty', false);
+      }
+    } catch (e) { /* next tick */ }
+  }
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(poll, 1500);
 }
 
 $('lang').value = '';
 $('lang').onchange = () => api({action: 'state'});
-$('logout').onclick = () => { Voice.stop(); api({action: 'logout'}); };
-$('delete').onclick = () => { if (confirm($('delete').textContent + '?')) api({action: 'delete'}); };
-$('hear').onclick = () => view && Voice.say(view.say || [], view.lang);
+$('back').onclick = () => api({action: 'back'});
+$('logout').onclick = () => { stopTalking(); api({action: 'logout'}); };
+$('account-btn').onclick = () => $('account').showModal();
+$('hear').onclick = () => { if (view) { Voice.unlock(); Voice.say(view.say || [], view); } };
+$('tab-copilot').onclick = () => tab('copilot');
+$('tab-portal').onclick = () => tab('portal');
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopTalking(); else poll(); });
 api({action: 'state'});
 </script>
 </body>

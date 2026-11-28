@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/playwright/python:v1.63.0-noble
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py form_rules.json ./
+COPY app.py sarvam.py form_rules.json ./
 COPY templates ./templates
 RUN mkdir -p /data && chown pwuser:pwuser /data && chmod 700 /data
 ENV BROWSER_MODE=headless DATA_DIR=/data PORT=8000 PYTHONDONTWRITEBYTECODE=1
