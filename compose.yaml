@@ -2,20 +2,7 @@ services:
   app:
     build: .
     ports:
-      - "${PORT:-8080}:8080"
-    shm_size: 1gb
+      - "127.0.0.1:${PORT:-8080}:8080"
+    env_file: .env
     environment:
       PORT: "8080"
-      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
-      PORTAL_MODE: ${PORTAL_MODE:-mock}
-      BROWSER_MODE: headless
-      DATA_DIR: /data
-      DATA_KEY: ${DATA_KEY:-}
-      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-    volumes:
-      - formdata:/data
-
-volumes:
-  formdata:
