@@ -3,3 +3,4 @@ google-auth==2.63.1
 gTTS==2.5.4
 gunicorn==27.0.1
 playwright==1.63.0
+python-dotenv

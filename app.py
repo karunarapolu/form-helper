@@ -1537,4 +1537,4 @@ def mock_stats():
 
 
 if __name__ == "__main__":
-    app.run(host=os.environ.get("HOST", "127.0.0.1"), port=PORT, threaded=True, debug=False)
+    app.run(host=os.environ.get("HOST", "127.0.0.1"), port=PORT, threaded=True, debug=True)
