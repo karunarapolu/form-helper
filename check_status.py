@@ -177,7 +177,6 @@ def login(page):
             "Login was not completed. Check OTP verification."
         )
 
-
 def run(page):
     login(page)
 
@@ -192,30 +191,28 @@ def run(page):
         timeout=60000
     )
 
-    page.wait_for_timeout(4000)
+    # ==========================================
+    # WAIT FOR REFERENCE NUMBER FIELD
+    # ==========================================
+    reference_field = page.locator(
+        'input[id*="refNo"], input[name*="refNo"]'
+    ).first
+
+    try:
+        reference_field.wait_for(
+            state="visible",
+            timeout=120000
+        )
+
+    except PlaywrightTimeoutError:
+        runtime_error(
+            "Tracking reference field did not appear. "
+            f"Current URL: {page.url}"
+        )
 
     # ==========================================
     # ENTER REFERENCE NUMBER
     # ==========================================
-    page.goto(
-        TRACK_URL,
-        wait_until="commit",
-        timeout=600000
-    )
-
-    page.wait_for_timeout(300000)
-
-    reference_field = find_field(
-        page,
-        ["refNo"]
-    )
-
-    if reference_field is None:
-        runtime_error(
-            "Tracking reference field not detected. "
-            "You may have been redirected to login."
-        )
-
     reference_number = ask_user(
         "reference_number",
         "Application reference number"
@@ -248,18 +245,15 @@ def run(page):
             timeout=60000
         )
 
-        headers = [h.strip() for h in table.locator(
-            "thead th"
-        ).all_inner_texts()]
+        headers = [
+            h.strip()
+            for h in table.locator("thead th").all_inner_texts()
+        ]
 
         records = []
 
-        for row in table.locator(
-            "tbody tr"
-        ).all():
-            values = row.locator(
-                "td"
-            ).all_inner_texts()
+        for row in table.locator("tbody tr").all():
+            values = row.locator("td").all_inner_texts()
 
             records.append({
                 header: value.strip()
@@ -272,4 +266,6 @@ def run(page):
             finish(text="No application records found.")
 
     except PlaywrightTimeoutError:
-        finish(text="Application status table not found or did not load.")
+        finish(
+            text="Application status table not found or did not load."
+        )

@@ -8,12 +8,15 @@ import os
 import threading
 import time
 
+import requests
 from flask import Flask, Response, abort, jsonify, redirect, render_template, request
 
 import check_status
 import files
 import form6
 import form8
+import sarvam
+import voice
 from runner import VIEW, Run
 
 FLOWS = {"form6": form6, "form8": form8, "status": check_status}
@@ -22,6 +25,8 @@ KEYS = {"Enter", "Backspace", "Tab", "Escape", "Delete", "ArrowUp", "ArrowDown",
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # uploads arrive as raw bodies, held in memory only
 RUN, LOCK = None, threading.Lock()
+VOICE_PENDING = {}
+VOICE_PENDING_LOCK = threading.Lock()
 
 
 @app.before_request
@@ -48,6 +53,12 @@ def current():
 
 
 @app.get("/")
+def voice_home():
+    """The voice assistant: a left panel that talks, and the same live browser feed as the typing workspace."""
+    return render_template("voice.html", view=VIEW, voice_ready=sarvam.enabled(), langs=voice.LANGS)
+
+
+@app.get("/typing")
 def home():
     cards = [dict(key=k, title=m.TITLE, subtitle=m.SUBTITLE) for k, m in FLOWS.items()]
     return render_template("home.html", cards=cards, active=bool(RUN and not RUN.closed))
@@ -58,14 +69,19 @@ def workspace():
     return render_template("workspace.html", view=VIEW) if RUN else redirect("/")
 
 
-@app.post("/api/start/<key>")
-def start(key):
+def launch(key, spoken=False):
     global RUN
     module = FLOWS.get(key) or abort(404, "Unknown workflow")
     with LOCK:
         if RUN:
             RUN.stop()
-        RUN = Run(key, module.TITLE, module.STEPS, module.run)
+        RUN = Run(key, module.TITLE, module.STEPS, module.run, spoken)
+    return module
+
+
+@app.post("/api/start/<key>")
+def start(key):
+    launch(key)
     return jsonify(ok=True)
 
 
@@ -94,6 +110,216 @@ def upload():
     error = run.submit(seq, prepared)
     return (jsonify(error=error), 400) if error else jsonify(ok=True)
 
+
+# ---------------------------------------------------------------- voice (the typing routes above never touch any of this)
+def voice_run():
+    return RUN if RUN and RUN.voice and not RUN.closed else None
+
+
+def voice_lang():
+    lang = request.headers.get("X-Lang") or request.args.get("lang") or "en"
+    return lang if lang in voice.LANGS else abort(400, "Unsupported language")
+
+
+@app.get("/api/voice/state")
+def voice_state():
+    """The run's state plus what to say and whether to listen. With no voice run: the greeting / 'what do you want to do?'."""
+    lang, run = voice_lang(), voice_run()
+    if not run:
+        return jsonify(state="idle", turn="route", say=voice.phrase("greet", lang), listen=True, prompt=None, steps=[], step=-1)
+    view = run.view()
+    p = view["prompt"]
+    view.update(say=voice.say(view, lang), listen=bool(p and voice.listens(p)), manual=bool(p and p["field"] in voice.MANUAL),
+                turn=f"p{p['seq']}" if p else view["state"] if view["state"] in ("done", "failed") else "work")
+    return jsonify(view)
+
+
+@app.post("/api/voice/say")
+def voice_say():
+    """Text -> MP3 with Sarvam. The text was already composed (and translated) by /api/voice/state."""
+    if not sarvam.enabled():
+        abort(503, "Voice needs SARVAM_API_KEY. Set it in .env and restart.")
+    data = request.get_json(silent=True) or {}
+    try:
+        return Response(sarvam.speak(str(data.get("text", ""))[:2500], voice_lang()), mimetype="audio/mpeg")
+    except requests.RequestException as exc:
+       resp = exc.response
+       print(
+        "[Sarvam STT error]",
+        f"type={type(exc).__name__}",
+        f"status={resp.status_code if resp is not None else None}",
+        f"body={resp.text if resp is not None else None}",
+        f"error={exc}",
+        flush=True,
+    )
+       abort(502, "Could not reach Sarvam speech-to-text.")
+
+
+@app.post("/api/voice/hear")
+def voice_hear():
+    """Transcribe, interpret, read back, and only then submit a confirmed answer."""
+    if not sarvam.enabled():
+        abort(503, "Voice needs SARVAM_API_KEY. Set it in .env and restart.")
+
+    lang, run = voice_lang(), voice_run()
+    mime = (request.content_type or "").split(";")[0]
+
+    if mime not in sarvam.MIMES:
+        abort(415, "This browser recorded an audio format that Saarthi cannot send.")
+
+    prompt = run.prompt if run else None
+    seq = request.headers.get("X-Seq", type=int)
+
+    if run and (not prompt or prompt["seq"] != seq):
+        abort(409, "That question is no longer active.")
+
+    try:
+        said = sarvam.transcribe(
+            request.get_data(cache=False),
+            mime,
+            lang,
+            voice.stt_mode(lang, prompt),
+            voice.keyterms(prompt)
+        )
+    except requests.RequestException as exc:
+        resp = exc.response
+        print(
+            "[Sarvam STT error]",
+            f"type={type(exc).__name__}",
+            f"status={resp.status_code if resp is not None else None}",
+            f"body={resp.text if resp is not None else None}",
+            f"error={exc}",
+            flush=True,
+        )
+        abort(502, "Could not reach Sarvam speech-to-text.")
+
+    def reply(problem, error=""):
+        return jsonify(
+            heard=said,
+            problem=problem,
+            say=voice.say_problem(problem, prompt, lang, error)
+        )
+
+    if not said:
+        return reply("again")
+
+    # ------------------------------------------------------ workflow selection
+    if not run:
+        pending_key = ("route", lang)
+
+        with VOICE_PENDING_LOCK:
+            pending = VOICE_PENDING.get(pending_key)
+
+        if pending:
+            decision = voice.confirm(said, lang)
+
+            if decision is None:
+                return jsonify(
+                    heard=said,
+                    confirm=True,
+                    say=pending["say"]
+                )
+
+            with VOICE_PENDING_LOCK:
+                VOICE_PENDING.pop(pending_key, None)
+
+            if decision is False:
+                return jsonify(
+                    heard=said,
+                    say=voice.phrase("greet", lang)
+                )
+
+            key = pending["key"]
+            module = launch(key, spoken=True)
+
+            return jsonify(
+                heard=said,
+                started=key,
+                say=voice.phrase(
+                    "starting",
+                    lang,
+                    title=voice.t(module.TITLE, lang)
+                )
+            )
+
+        key = voice.route(said)
+
+        if not key:
+            return reply("unsupported")
+
+        confirmation_text = voice.route_confirmation(key, lang)
+
+        with VOICE_PENDING_LOCK:
+            VOICE_PENDING[pending_key] = {
+                "key": key,
+                "say": confirmation_text
+            }
+
+        return jsonify(
+            heard=said,
+            confirm=True,
+            say=confirmation_text
+        )
+
+    # ------------------------------------------------------ answer confirmation
+    pending_key = ("answer", id(run), seq, lang)
+
+    with VOICE_PENDING_LOCK:
+        pending = VOICE_PENDING.get(pending_key)
+
+    if pending:
+        decision = voice.confirm(said, lang)
+
+        if decision is None:
+            return jsonify(
+                heard=said,
+                confirm=True,
+                say=pending["say"]
+            )
+
+        with VOICE_PENDING_LOCK:
+            VOICE_PENDING.pop(pending_key, None)
+
+        if decision is False:
+            return jsonify(
+                heard=said,
+                say=voice.say(run.view(), lang)
+            )
+
+        error = run.submit(seq, pending["value"])
+
+        if error:
+            return reply("invalid", error)
+
+        return jsonify(heard=said, ok=True)
+
+    if voice.wants_repeat(said):
+        return jsonify(heard=said, repeat=True)
+
+    value, problem = voice.interpret(prompt, said)
+
+    if problem:
+        return reply(problem)
+
+    problem = voice.validate(prompt, value)
+
+    if problem:
+        return reply(problem)
+
+    confirmation_text = voice.confirmation(prompt, value, lang)
+
+    with VOICE_PENDING_LOCK:
+        VOICE_PENDING[pending_key] = {
+            "value": value,
+            "say": confirmation_text
+        }
+
+    # Crucially, run.submit() is NOT called here.
+    return jsonify(
+        heard=said,
+        confirm=True,
+        say=confirmation_text
+    )
 
 @app.post("/api/input")
 def live_input():

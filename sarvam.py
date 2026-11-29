@@ -6,15 +6,32 @@ import sys
 
 import requests
 
+
+def _load_env(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")):
+    """KEY=value lines of a .env file next to this script (the README says `cp .example.env .env`). Real environment variables win."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                name, sep, value = line.strip().partition("=")
+                if sep and not name.startswith("#") and value.strip():
+                    os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
+    except OSError:
+        pass
+
+
+_load_env()
 KEY = os.environ.get("SARVAM_API_KEY", "").strip()
 BASE = os.environ.get("SARVAM_BASE_URL", "https://api.sarvam.ai").rstrip("/")
 STT_MODEL = os.environ.get("SARVAM_STT_MODEL", "saaras:v4")
 TTS_MODEL = os.environ.get("SARVAM_TTS_MODEL", "bulbul:v3")
-TTS_SPEAKER = os.environ.get("SARVAM_TTS_SPEAKER", "")  # empty: the model's default voice
+TTS_SPEAKER = os.environ.get("SARVAM_TTS_SPEAKER", "shubh")  # the docs say to always send a speaker that belongs to the model
 CHAT_MODEL = os.environ.get("SARVAM_CHAT_MODEL", "sarvam-105b-conversations")
 USE_LLM = os.environ.get("SARVAM_LLM", "1") == "1"
 SPEAK_PERSONAL = os.environ.get("SARVAM_SPEAK_PERSONAL", "1") == "1"  # 0: read answers back on the device
-LANGS = {"en": "en-IN", "hi": "hi-IN", "te": "te-IN", "ta": "ta-IN"}
+LANGS = {"en": "en-IN", "hi": "hi-IN", "te": "te-IN"}
+
+
+MIMES = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/wav": "wav", "audio/mpeg": "mp3"}
 
 
 def enabled():
@@ -27,22 +44,43 @@ def _post(path, timeout, **kw):
     return reply.json()
 
 
-def transcribe(audio, mime, lang, mode="transcribe", keyterms=()):
-    """Up to 30 seconds of audio. The API gives no confidence score, so callers must read values back."""
-    extension = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/wav": "wav", "audio/mpeg": "mp3"}[mime]
-    data = [("model", STT_MODEL), ("mode", mode), ("language_code", LANGS[lang])]
-    data += [("keyterms", term[:64]) for term in list(keyterms)[:50]]
-    out = _post("/speech-to-text", 25, data=data, files={"file": ("speech." + extension, audio, mime)})
-    return (out.get("transcript") or "").strip()
+
 
 
 def speak(text, lang):
     """MP3 bytes."""
     body = {"text": text[:2500], "language_code": LANGS[lang], "model": TTS_MODEL, "output_audio_codec": "mp3",
             "speech_sample_rate": 24000, "pace": 0.9}
-    if TTS_SPEAKER:
-        body["speaker"] = TTS_SPEAKER
+    body["speaker"] = TTS_SPEAKER
     return base64.b64decode(_post("/text-to-speech", 20, json=body)["audios"][0])
+
+
+
+def transcribe(audio, mime, lang, mode="transcribe", keyterms=()):
+    """Up to 30 seconds of audio. The API gives no confidence score, so callers must read values back."""
+    import json
+
+    extension = MIMES[mime]
+
+    data = {
+        "model": STT_MODEL,
+        "mode": mode,
+        "language_code": LANGS[lang],
+    }
+
+    terms = [str(term)[:64] for term in list(keyterms)[:50] if term]
+    if terms:
+        data["keyterms"] = json.dumps(terms)
+
+    out = _post(
+        "/speech-to-text",
+        25,
+        data=data,
+        files={"file": ("speech." + extension, audio, mime)}
+    )
+
+    return (out.get("transcript") or "").strip()
+
 
 
 def extract(instruction, said):
@@ -58,7 +96,7 @@ def self_test():
     if not KEY:
         sys.exit("Set SARVAM_API_KEY first.")
     samples = {"en": "I need a new voter card.", "hi": "मुझे नया वोटर कार्ड चाहिए।",
-               "te": "నాకు కొత్త ఓటరు కార్డు కావాలి.", "ta": "எனக்கு புதிய வாக்காளர் அட்டை வேண்டும்."}
+               "te": "నాకు కొత్త ఓటరు కార్డు కావాలి."}
     failed = False
     for lang, phrase in samples.items():
         try:

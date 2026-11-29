@@ -16,6 +16,14 @@ python app.py                                         # http://localhost:8080
 Run it on the computer whose screen you are using: the browser window opens where the app runs (it is headed, not for servers/Docker).
 Run one process only (runs live in memory). Tests: `python -m unittest -v`.
 
+## Voice mode (home page) and typing mode
+`/` is the voice assistant: Saarthi asks what you want (Form 6, Form 8, application status), then asks each question aloud, listens, fills the portal,
+reads each section back before pressing its Next (say "change surname", or tap Change), shows a full summary and waits for you to press Submit.
+Captcha, OTP and file uploads use a box / file picker on the left. `/typing` is the original typing flow, unchanged. The right-hand live browser is the same in both.
+Set `SARVAM_API_KEY` in `.env` (see `.example.env`) and restart; without it the voice page says so and the typing flow keeps working.
+Languages: English, Hindi, Telugu (pick in the header). Tests that need no key and no browser: `python -m unittest test_voice -v`.
+`context.md` explains the design for anyone continuing the work.
+
 ## Files
 | File | What it does |
 |---|---|
@@ -24,6 +32,9 @@ Run one process only (runs live in memory). Tests: `python -m unittest -v`.
 | `runner.py` | One headed Playwright browser per run in its own thread; asks the person via `Run.ask`; executes plan actions. |
 | `check_status.py` | Sign-in (CAPTCHA + OTP) and status tracking, adapted from the original terminal script. |
 | `locators.py` | Turns the strings in `selectors/*.json` into Playwright locators (no `eval`); find/select/upload helpers. |
+| `voice.py` | Voice logic, no Flask/browser: spoken phrases (en/hi/te), routing, turning a transcript into a field value, what to say for each prompt. |
+| `sarvam.py` | Sarvam AI speech-to-text, text-to-speech, translate; reads `.env`. `python sarvam.py` checks your key. |
+| `templates/voice.html` | The voice page (home). `home.html` + `workspace.html` are the typing flow at `/typing`. |
 | `files.py` | Pillow resizing: photo to 413x531 px JPG, proofs to JPG under 2 MB, PDFs checked for 2 MB. All in memory. |
 | `selectors/eci_form6.json`, `eci_form8.json` | The portal selectors (primary + alternatives per field). |
 | `templates/` | `base.html` (layout, CSS, JS), `_chooser`, `_question`, `_review`, `_run`, `_side_form`, `_side_progress`, `_macros`. |

@@ -39,9 +39,34 @@ class Cancelled(BaseException):  # BaseException so a flow's `except Exception` 
     pass
 
 
+# Voice runs remember each answer (and how to fill it again) so a section can be read back and corrected before Next.
+RECORDED = ("text", "tel", "date", "select", "multi", "file", "photo")
+HIDDEN = ("captcha", "otp", "login_id", "confirm_submit")  # never read back or listed in the summary
+SENSITIVE = ("aadhaar_number",)
+
+
+def item_view(entry, index, section=""):
+    """One answer as the voice page shows and speaks it (the Aadhaar number is masked)."""
+    value = entry["value"]
+    if isinstance(value, dict):
+        shown = value["name"]
+    elif isinstance(value, list):
+        shown = ", ".join(value)
+    elif not value:
+        shown = "Skipped"
+    elif entry["field"] in SENSITIVE:
+        shown = "XXXX XXXX " + value[-4:]
+    else:
+        shown = str(value)
+    spoken = value if isinstance(value, str) and entry["field"] not in SENSITIVE else shown  # raw text, unless masked
+    return dict(i=index, field=entry["field"], label=entry["label"], shown=shown, value=spoken,
+                edit=entry["apply"] is not None, section=section)
+
+
 class Run:
-    def __init__(self, key, title, steps, flow):
-        self.key, self.title, self.steps, self.flow = key, title, list(steps), flow
+    def __init__(self, key, title, steps, flow, voice=False):
+        self.key, self.title, self.steps, self.flow, self.voice = key, title, list(steps), flow, voice
+        self.entries, self.sections = [], []  # voice only: answers of the current section / of every section so far
         self.state, self.step, self.prompt, self.result, self.error = "starting", -1, None, None, None
         self.page, self.closed = None, False
         self.frame, self.frame_no, self.frame_at, self.cond = None, 0, 0.0, threading.Condition()
@@ -68,7 +93,10 @@ class Run:
             if not p or p["seq"] != seq:
                 return "That question is no longer active."
             kind, options = p["type"], p["options"]
-            if kind == "ok":
+            if kind == "review":
+                editable = [str(i["i"]) for i in p["items"] if i["edit"]]
+                value = value if value == "continue" or value in editable else None
+            elif kind == "ok":
                 value = True
             elif kind == "multi":
                 value = [v for v in (value or []) if v in options]
@@ -87,20 +115,39 @@ class Run:
             return None
 
     # ---------------------------------------------------------------- used by the flows (via the helpers below)
-    def ask(self, field, label, input_type, options, optional, hint, pattern, default):
+    def ask(self, field, label, input_type, options, optional, hint, pattern, default, apply=None, items=None, record=True):
+        if field == "confirm_submit" and self.voice:
+            items = [item_view(e, n, title) for title, entries in self.sections for n, e in enumerate(entries)]
         with self._lock:
             self._seq += 1
             self._got.clear()
             self._answer = None
             self.prompt = dict(seq=self._seq, field=field, label=label, type=input_type, options=list(options or []),
-                               optional=optional, hint=hint, pattern=pattern, default=default)
+                               optional=optional, hint=hint, pattern=pattern, default=default, items=items)
             self.state = "waiting"
         while not self._got.is_set():
             if self._stop.is_set():
                 raise Cancelled
             self._pump()
         self.prompt, self.state = None, "running"
+        if record and self.voice and input_type in RECORDED and field not in HIDDEN:
+            self.entries.append(dict(field=field, label=label, type=input_type, options=list(options or []), hint=hint,
+                                     pattern=pattern, value=self._answer, apply=apply))
         return self._answer
+
+    def review(self, part):
+        """Voice runs: read the section back before its Next is pressed; fix any answer the person points at.
+        Only answers given through ask_fill / ask_select / ask_upload / ask_auto can be redone (they know their locator)."""
+        while self.voice and self.entries:
+            items = [item_view(e, n, part) for n, e in enumerate(self.entries)]
+            choice = self.ask("section_review", part, "review", [], False, "", None, "", items=items, record=False)
+            if choice == "continue":
+                return
+            entry = self.entries[int(choice)]
+            value = self.ask(entry["field"], entry["label"], entry["type"], entry["options"], False, entry["hint"],
+                             entry["pattern"], entry["value"] if isinstance(entry["value"], str) else "", record=False)
+            entry["value"] = value
+            entry["apply"](value)
 
     def _pump(self):
         """Let Playwright deliver events (screencast frames) for 100 ms; screenshot if no frame arrived for a while."""
@@ -182,6 +229,8 @@ def step(title):
     """Mark which of the flow's STEPS the script is in now."""
     run = _ctx.run
     run.step = run.steps.index(title)
+    run.entries = []
+    run.sections.append((title, run.entries))
 
 
 def finish(records=None, text=""):
@@ -189,18 +238,18 @@ def finish(records=None, text=""):
     _ctx.run.result = {"records": records or [], "text": text}
 
 
-def ask_user(field_name, label, input_type="text", options=None, optional=False, hint="", pattern=None, default=""):
+def ask_user(field_name, label, input_type="text", options=None, optional=False, hint="", pattern=None, default="", apply=None):
     """Block the Playwright worker until the user answers in the left panel of the web UI.
 
     input_type: text | tel | date | select (options) | multi (options) | file | photo | ok (just a Continue button).
     Returns the string (select: the chosen option; multi: a list; file/photo: {name, mimeType, buffer}; ok: True),
     or None / [] when the question is optional and was skipped.
     """
-    return _ctx.run.ask(field_name, label, input_type, options, optional, hint, pattern, default)
+    return _ctx.run.ask(field_name, label, input_type, options, optional, hint, pattern, default, apply)
 
 
 def ask_fill(locator, field, label, input_type="text", optional=False, hint="", pattern=None, default=""):
-    value = ask_user(field, label, input_type, None, optional, hint, pattern, default)
+    value = ask_user(field, label, input_type, None, optional, hint, pattern, default, locator.fill)
     if value:
         locator.fill(value)
     return value
@@ -214,14 +263,17 @@ def ask_select(locator, field, label, optional=False):
         if options:
             break
         locator.page.wait_for_timeout(500)
-    value = ask_user(field, label, "select", options, optional)
+    def pick(choice):
+        locator.select_option(label=choice)
+
+    value = ask_user(field, label, "select", options, optional, apply=pick)
     if value:
-        locator.select_option(label=value)
+        pick(value)
     return value
 
 
 def ask_upload(locator, field, label, photo=False, optional=False, hint=""):
-    value = ask_user(field, label, "photo" if photo else "file", None, optional, hint)
+    value = ask_user(field, label, "photo" if photo else "file", None, optional, hint, apply=locator.set_input_files)
     if value:
         locator.set_input_files(value)
     return value
@@ -240,6 +292,7 @@ def ask_auto(locator, field, label, optional=False, hint="", pattern=None):
 def next_part(button, marker, part):
     """Press a section's Next (the portal only keeps a section's answers then). `marker` must be visible once the
     next section is showing; if it is not, the portal rejected something: let the user fix it, then retry."""
+    _ctx.run.review(part)
     while True:
         button.click()
         try:
