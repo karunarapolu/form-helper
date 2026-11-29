@@ -225,13 +225,14 @@
     if (out.started) { setMode("working"); await speak(out.say, out.say); setMode("working"); return "done"; }
     if (out.ok) { setMode("working"); return "done"; }
     $("said").textContent = out.say;
-    return { retry: out.say };
+    return { retry: out.say, progress: !!out.confirm };   // a read-back or a correction is progress, not a failed attempt
   }
 
   async function listenLoop(st) {
-    for (let n = 0; n < 3 && S.started && S.turn === st.turn; n++) {
+    for (let n = 0; n < 8 && S.started && S.turn === st.turn; n++) {
       const out = await listenOnce(st);
       if (typeof out === "string") return;
+      if (out.progress) n = -1;   // keep looping until the value is confirmed
       await speak(out.retry);
     }
     if (S.started && S.mode !== "idle") setMode("idle", "Tap the mic to try again");

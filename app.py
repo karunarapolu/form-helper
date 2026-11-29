@@ -76,6 +76,8 @@ def launch(key, spoken=False):
         if RUN:
             RUN.stop()
         RUN = Run(key, module.TITLE, module.STEPS, module.run, spoken)
+        with VOICE_PENDING_LOCK:
+            VOICE_PENDING.clear()
     return module
 
 
@@ -134,6 +136,12 @@ def voice_state():
     return jsonify(view)
 
 
+def sarvam_failed(exc, what):
+    """Log the failure's type and HTTP status only: Sarvam's error text can echo what was said."""
+    print(f"[Sarvam {what} error]", type(exc).__name__, getattr(getattr(exc, "response", None), "status_code", None), flush=True)
+    abort(502, f"Could not reach Sarvam {what}.")
+
+
 @app.post("/api/voice/say")
 def voice_say():
     """Text -> MP3 with Sarvam. The text was already composed (and translated) by /api/voice/state."""
@@ -143,183 +151,106 @@ def voice_say():
     try:
         return Response(sarvam.speak(str(data.get("text", ""))[:2500], voice_lang()), mimetype="audio/mpeg")
     except requests.RequestException as exc:
-       resp = exc.response
-       print(
-        "[Sarvam STT error]",
-        f"type={type(exc).__name__}",
-        f"status={resp.status_code if resp is not None else None}",
-        f"body={resp.text if resp is not None else None}",
-        f"error={exc}",
-        flush=True,
-    )
-       abort(502, "Could not reach Sarvam speech-to-text.")
+        sarvam_failed(exc, "text-to-speech")
 
 
 @app.post("/api/voice/hear")
 def voice_hear():
-    """Transcribe, interpret, read back, and only then submit a confirmed answer."""
+    """Transcribe, interpret, read back, and submit only what the person confirmed.
+    A "no" is fixed by voice.correct() (Sarvam chat for non-sensitive fields, regex for sensitive ones); then it is read back again."""
     if not sarvam.enabled():
         abort(503, "Voice needs SARVAM_API_KEY. Set it in .env and restart.")
 
     lang, run = voice_lang(), voice_run()
     mime = (request.content_type or "").split(";")[0]
-
     if mime not in sarvam.MIMES:
         abort(415, "This browser recorded an audio format that Saarthi cannot send.")
 
     prompt = run.prompt if run else None
     seq = request.headers.get("X-Seq", type=int)
-
     if run and (not prompt or prompt["seq"] != seq):
         abort(409, "That question is no longer active.")
 
+    with VOICE_PENDING_LOCK:  # one value waiting for its yes/no at a time, in memory only
+        pending = VOICE_PENDING.get("answer")
+        if pending and (pending["run"] is not run or pending["seq"] != seq):
+            VOICE_PENDING.pop("answer")
+            pending = None
+
     try:
-        said = sarvam.transcribe(
-            request.get_data(cache=False),
-            mime,
-            lang,
-            voice.stt_mode(lang, prompt),
-            voice.keyterms(prompt)
-        )
+        said = sarvam.transcribe(request.get_data(cache=False), mime, lang,
+                                 voice.stt_mode(lang, prompt, bool(pending and pending["awaiting"] == "confirm")),
+                                 voice.keyterms(prompt))
     except requests.RequestException as exc:
-        resp = exc.response
-        print(
-            "[Sarvam STT error]",
-            f"type={type(exc).__name__}",
-            f"status={resp.status_code if resp is not None else None}",
-            f"body={resp.text if resp is not None else None}",
-            f"error={exc}",
-            flush=True,
-        )
-        abort(502, "Could not reach Sarvam speech-to-text.")
+        sarvam_failed(exc, "speech-to-text")
 
     def reply(problem, error=""):
-        return jsonify(
-            heard=said,
-            problem=problem,
-            say=voice.say_problem(problem, prompt, lang, error)
-        )
+        return jsonify(heard=said, problem=problem, say=voice.say_problem(problem, prompt, lang, error))
+
+    def ask_again(text):
+        return jsonify(heard=said, confirm=True, say=text)
 
     if not said:
         return reply("again")
 
-    # ------------------------------------------------------ workflow selection
+    # ------------------------------------------------------ which workflow?
     if not run:
-        pending_key = ("route", lang)
-
         with VOICE_PENDING_LOCK:
-            pending = VOICE_PENDING.get(pending_key)
-
+            pending = VOICE_PENDING.get(("route", lang))
         if pending:
             decision = voice.confirm(said, lang)
-
             if decision is None:
-                return jsonify(
-                    heard=said,
-                    confirm=True,
-                    say=pending["say"]
-                )
-
+                return ask_again(pending["say"])
             with VOICE_PENDING_LOCK:
-                VOICE_PENDING.pop(pending_key, None)
-
+                VOICE_PENDING.pop(("route", lang), None)
             if decision is False:
-                return jsonify(
-                    heard=said,
-                    say=voice.phrase("greet", lang)
-                )
-
-            key = pending["key"]
-            module = launch(key, spoken=True)
-
-            return jsonify(
-                heard=said,
-                started=key,
-                say=voice.phrase(
-                    "starting",
-                    lang,
-                    title=voice.t(module.TITLE, lang)
-                )
-            )
-
+                return jsonify(heard=said, say=voice.phrase("greet", lang))
+            module = launch(pending["key"], spoken=True)
+            return jsonify(heard=said, started=pending["key"],
+                           say=voice.phrase("starting", lang, title=voice.t(module.TITLE, lang)))
         key = voice.route(said)
-
         if not key:
             return reply("unsupported")
-
-        confirmation_text = voice.route_confirmation(key, lang)
-
+        text = voice.route_confirmation(key, lang)
         with VOICE_PENDING_LOCK:
-            VOICE_PENDING[pending_key] = {
-                "key": key,
-                "say": confirmation_text
-            }
+            VOICE_PENDING[("route", lang)] = {"key": key, "say": text}
+        return ask_again(text)
 
-        return jsonify(
-            heard=said,
-            confirm=True,
-            say=confirmation_text
-        )
-
-    # ------------------------------------------------------ answer confirmation
-    pending_key = ("answer", id(run), seq, lang)
-
-    with VOICE_PENDING_LOCK:
-        pending = VOICE_PENDING.get(pending_key)
-
+    # ------------------------------------------------------ an answer that is waiting for yes / no (or for a correction)
     if pending:
-        decision = voice.confirm(said, lang)
+        verdict, rest = voice.decide(said)
+        if pending["awaiting"] == "confirm" and verdict is None:
+            return ask_again(voice.confirmation(prompt, pending["value"], lang))
+        if verdict:
+            with VOICE_PENDING_LOCK:
+                VOICE_PENDING.pop("answer", None)
+            error = run.submit(seq, pending["value"])
+            return reply("invalid", error) if error else jsonify(heard=said, ok=True)
+        correction = rest if verdict is False else said  # "no, it's Sharma" carries its correction; a bare "no" does not
+        if not correction:
+            pending["awaiting"] = "correction"
+            return ask_again(voice.say(run.view(), lang) if prompt["type"] in ("select", "multi") else voice.phrase("askfix", lang))
+        value, problem = voice.correct(prompt, pending["value"], correction)
+        if problem:
+            pending["awaiting"] = "correction"
+            return reply(problem, prompt["hint"])
+        pending.update(value=value, awaiting="confirm")
+        return ask_again(voice.confirmation(prompt, value, lang))
 
-        if decision is None:
-            return jsonify(
-                heard=said,
-                confirm=True,
-                say=pending["say"]
-            )
-
-        with VOICE_PENDING_LOCK:
-            VOICE_PENDING.pop(pending_key, None)
-
-        if decision is False:
-            return jsonify(
-                heard=said,
-                say=voice.say(run.view(), lang)
-            )
-
-        error = run.submit(seq, pending["value"])
-
-        if error:
-            return reply("invalid", error)
-
-        return jsonify(heard=said, ok=True)
-
+    # ------------------------------------------------------ a fresh answer: clean it up in code, then read it back
     if voice.wants_repeat(said):
         return jsonify(heard=said, repeat=True)
-
     value, problem = voice.interpret(prompt, said)
-
+    problem = problem or voice.validate(prompt, value)
     if problem:
-        return reply(problem)
-
-    problem = voice.validate(prompt, value)
-
-    if problem:
-        return reply(problem)
-
-    confirmation_text = voice.confirmation(prompt, value, lang)
-
+        return reply(problem, prompt["hint"] if problem == "invalid" else "")
+    if not voice.needs_confirm(prompt):
+        error = run.submit(seq, value)
+        return reply("invalid", error) if error else jsonify(heard=said, ok=True)
     with VOICE_PENDING_LOCK:
-        VOICE_PENDING[pending_key] = {
-            "value": value,
-            "say": confirmation_text
-        }
+        VOICE_PENDING["answer"] = {"run": run, "seq": seq, "value": value, "awaiting": "confirm"}
+    return ask_again(voice.confirmation(prompt, value, lang))
 
-    # Crucially, run.submit() is NOT called here.
-    return jsonify(
-        heard=said,
-        confirm=True,
-        say=confirmation_text
-    )
 
 @app.post("/api/input")
 def live_input():
@@ -347,6 +278,8 @@ def stop():
         if RUN:
             RUN.stop()
         RUN = None
+        with VOICE_PENDING_LOCK:
+            VOICE_PENDING.clear()
     return jsonify(ok=True)
 
 

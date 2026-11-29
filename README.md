@@ -48,3 +48,9 @@ Languages: English, Hindi, Telugu (pick in the header). Tests that need no key a
 ## What is stored
 Nothing on disk, no answers in logs. Answers, uploaded (resized) files and run state live in process memory for the session (30 min idle) and are dropped on Start over.
 The browser window uses a fresh private profile. The text the portal shows at the end is displayed to you only. See `context.md` for what is verified and what is not.
+
+## Confirm and correct (voice)
+
+Every typed-in value and choice is read back ("I heard ... Is that correct?"). Say yes (also haan, sahi hai, avunu) to accept it.
+Say no, optionally with the fix ("no, the last digit is 5"). Aadhaar, EPIC and login-ID fixes use local regex only; other fields are
+fixed by the Sarvam chat model, and only after a "no". Which fields are which: `SENSITIVE_FIELDS` / `NON_SENSITIVE_FIELDS` at the top of `voice.py`.
