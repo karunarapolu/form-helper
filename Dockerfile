@@ -7,7 +7,7 @@ RUN playwright install --with-deps chromium
 COPY app.py sarvam.py form_rules.json ./
 COPY templates ./templates
 RUN mkdir -p /data && chown pwuser:pwuser /data && chmod 700 /data
-ENV BROWSER_MODE=headless DATA_DIR=/data PORT=8080 PYTHONDONTWRITEBYTECODE=1
+ENV DATA_DIR=/data PORT=8080 PYTHONDONTWRITEBYTECODE=1
 USER pwuser
 EXPOSE 8080
 # One worker only: sessions live in process memory. Threads are required because the

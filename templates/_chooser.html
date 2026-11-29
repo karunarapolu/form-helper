@@ -1,0 +1,13 @@
+{% from "_macros.html" import privacy %}
+<div class="center">
+  <p class="mute">Namaste 🙏</p>
+  <h1>Which form do you need help with today?</h1>
+  <p class="mute">Type it, or tap one. I will ask one simple question at a time.</p>
+  <div class="chips">{% for key, f in forms.items() %}<button type="button" data-act="/api/pick" data-body='{{ {"form": key}|tojson }}'>{{ f.title }}</button>{% endfor %}</div>
+  <form data-act="/api/guess">
+    <input name="value" placeholder="e.g. new voter card" aria-label="Type what you need" autocomplete="off">
+    <button class="primary">Continue</button>
+  </form>
+  {% if problem %}<p class="mute" role="status">{{ problem }}</p>{% endif %}
+</div>
+{{ privacy() }}

@@ -1,0 +1,489 @@
+{
+  "initial_modal": {
+    "title": "Application for / EPIC Entry Modal",
+    "fields": {
+      "close_modal": {
+        "primary": "get_by_label('Close and move Back to Homepage')",
+        "alternatives": [
+          "[aria-label=\"Close and move Back to Homepage\"]"
+        ]
+      },
+      "application_for_self": {
+        "primary": "input[name=\"applicationFor\"][value=\"self\"]",
+        "alternatives": [
+          "get_by_role('radio', name='Self')"
+        ]
+      },
+      "application_for_other_elector": {
+        "primary": "input[name=\"applicationFor\"][value=\"aplOther\"]",
+        "alternatives": [
+          "get_by_role('radio', name='Other elector')"
+        ]
+      },
+      "epic_number": {
+        "primary": "#popupEpic",
+        "alternatives": [
+          "input[name=\"popupEpic\"]",
+          "get_by_label('EPIC Number', exact=True)"
+        ]
+      },
+      "epic_number_other": {
+        "primary": "input[name=\"popupEpic\"][placeholder=\"Enter Epic\"]",
+        "alternatives": [
+          "get_by_label('Epic Number', exact=True)"
+        ]
+      },
+      "submit_epic": {
+        "primary": "locator('#getEpic').locator('..').locator('button[type=\"submit\"]')",
+        "alternatives": [
+          "get_by_role('button', name='Submit')"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": "locator('#getEpic').locator('..').locator('button[type=\"submit\"]')"
+    }
+  },
+  "select_details_modal": {
+    "title": "Select Details Table Modal",
+    "fields": {
+      "close_dialog": {
+        "primary": "get_by_label('Press this to close Dialog Box')",
+        "alternatives": [
+          ".modal-title_custom"
+        ]
+      },
+      "search_filter": {
+        "primary": "get_by_label('Filter')",
+        "alternatives": [
+          ".search-box",
+          "get_by_placeholder('Search')"
+        ]
+      },
+      "elector_row_radio": {
+        "primary": "#tableFormExtra",
+        "alternatives": [
+          "input[name=\"tableFormExtra\"]"
+        ]
+      },
+      "records_per_page": {
+        "primary": "select.search-bar2",
+        "alternatives": [
+          ".pagination-outer select"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": "get_by_role('button', name='Ok')"
+    }
+  },
+  "application_type_modal": {
+    "title": "Part / Serial & Application For Modal",
+    "fields": {
+      "part_number": {
+        "primary": "#partNumber",
+        "alternatives": [
+          "input[name=\"partNumber\"]",
+          "get_by_label('Part Number')"
+        ]
+      },
+      "serial_number": {
+        "primary": "#serialNumber",
+        "alternatives": [
+          "input[name=\"serialNumber\"]",
+          "get_by_label('Serial Number')"
+        ]
+      },
+      "shifting_of_residence": {
+        "primary": "#shifting",
+        "alternatives": [
+          "input[name=\"submitapplicationfor\"][value=\"shifting\"]",
+          "get_by_role('radio', name='Shifting of Residence')"
+        ]
+      },
+      "correction_of_entries": {
+        "primary": "#correction",
+        "alternatives": [
+          "input[name=\"submitapplicationfor\"][value=\"correction\"]",
+          "get_by_role('radio', name='Correction of Entries in Existing Electoral Roll')"
+        ]
+      },
+      "replacement_epic": {
+        "primary": "#replacement",
+        "alternatives": [
+          "input[name=\"submitapplicationfor\"][value=\"replacement\"]",
+          "get_by_role('radio', name='Issue of Replacement EPIC without correction')"
+        ]
+      },
+      "marking_as_pwd": {
+        "primary": "#pwd",
+        "alternatives": [
+          "input[name=\"submitapplicationfor\"][value=\"pwd\"]",
+          "get_by_role('radio', name='Request for marking as Person with Disability')"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": "get_by_role('button', name='Back')",
+      "next": "locator('.modal-box').get_by_role('button', name='Ok')"
+    }
+  },
+  "header": {
+    "title": "Form 8 Header & Language",
+    "fields": {
+      "guidelines_button": {
+        "primary": "get_by_label('Read Guidelines for filling Form 8')",
+        "alternatives": [
+          ".guidlines-forms-link"
+        ]
+      },
+      "language_select": {
+        "primary": "select[name=\"language\"]",
+        "alternatives": [
+          "get_by_label('Choose Language')"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": null
+    }
+  },
+  "A": {
+    "title": "Select State, District & Assembly/Parliamentary Constituency",
+    "fields": {
+      "state": {
+        "primary": "#stateCodeA",
+        "alternatives": [
+          "input[name=\"stateCodeA\"]",
+          "get_by_label('State', exact=True)"
+        ]
+      },
+      "district": {
+        "primary": "#districtCodeA",
+        "alternatives": [
+          "input[name=\"districtCodeA\"]",
+          "get_by_label('District', exact=True)"
+        ]
+      },
+      "assembly_constituency_radio": {
+        "primary": "#assemblyNo",
+        "alternatives": [
+          "input[name=\"assemblyOrParliamentaryConstituency\"][value=\"ac\"]",
+          "get_by_role('radio', name='No. & Name of Assembly Constituency')"
+        ]
+      },
+      "assembly_constituency_number": {
+        "primary": "input[name=\"asemblyNo\"].first()",
+        "alternatives": [
+          "get_by_label('Assembly Constituency Number').first()"
+        ]
+      },
+      "assembly_constituency_name": {
+        "primary": "input[name=\"asemblyNo\"].nth(1)",
+        "alternatives": [
+          "get_by_label('Assembly Constituency Number').nth(1)"
+        ]
+      },
+      "parliamentary_constituency_radio": {
+        "primary": "#parliamentaryNo",
+        "alternatives": [
+          "input[name=\"assemblyOrParliamentaryConstituency\"][value=\"pc\"]",
+          "get_by_role('radio', name='No. & Name of Parliamentary Constituency@')"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": "locator('.box').filter({ hasText: 'A. Select State, District & Assembly/Parliamentary Constituency' }).get_by_role('button', name='Next')"
+    }
+  },
+  "B": {
+    "title": "Details",
+    "fields": {
+      "name_of_applicant": {
+        "primary": "get_by_label('Name of the applicant')",
+        "alternatives": [
+          "locator('.box').filter({ hasText: 'B. Details' }).locator('input[type=\"text\"]').first()"
+        ]
+      },
+      "epic_no": {
+        "primary": "get_by_label('EPIC NO')",
+        "alternatives": [
+          "locator('.box').filter({ hasText: 'B. Details' }).locator('input[type=\"text\"]').nth(1)"
+        ]
+      },
+      "aadhaar_number_checkbox": {
+        "primary": "locator('.box').filter({ hasText: 'B. Details' }).get_by_role('checkbox', name='Aadhaar Number', exact=True)",
+        "alternatives": []
+      },
+      "no_aadhaar_checkbox": {
+        "primary": "locator('.box').filter({ hasText: 'B. Details' }).get_by_role('checkbox', name=\"I am not able to furnish my Aadhaar Number because I don't have Aadhaar Number.\")",
+        "alternatives": []
+      },
+      "aadhaar_number_input": {
+        "primary": "locator('.box').filter({ hasText: 'B. Details' }).locator('input[type=\"password\"], input[name*=\"aadhaar\" i]')",
+        "alternatives": []
+      },
+      "mobile_self_checkbox": {
+        "primary": "locator('.box').filter({ hasText: 'B. Details' }).get_by_role('checkbox', name='Self').first()",
+        "alternatives": []
+      },
+      "mobile_relative_checkbox": {
+        "primary": "locator('.box').filter({ hasText: 'B. Details' }).get_by_role('checkbox', name='Father/ Mother/ Any other relative (If available)').first()",
+        "alternatives": []
+      },
+      "mobile_number_input": {
+        "primary": "locator('.box').filter({ hasText: 'B. Details' }).get_by_label('Mobile Number')",
+        "alternatives": [
+          "input[name=\"mobileNo\"]"
+        ]
+      },
+      "email_self_checkbox": {
+        "primary": "locator('.box').filter({ hasText: 'B. Details' }).get_by_role('checkbox', name='Self').nth(1)",
+        "alternatives": []
+      },
+      "email_relative_checkbox": {
+        "primary": "locator('.box').filter({ hasText: 'B. Details' }).get_by_role('checkbox', name='Father/ Mother/ Any other relative (If available)').nth(1)",
+        "alternatives": []
+      },
+      "email_input": {
+        "primary": "locator('.box').filter({ hasText: 'B. Details' }).get_by_label('Email Id')",
+        "alternatives": [
+          "input[name*=\"email\" i]"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": "locator('.box').filter({ hasText: 'B. Details' }).get_by_role('button', name='Previous')",
+      "next": "locator('.box').filter({ hasText: 'B. Details' }).get_by_role('button', name='Next')"
+    }
+  },
+  "C": {
+    "title": "Submit application for",
+    "fields": {
+      "shifting_of_residence_radio": {
+        "primary": "locator('.box').filter({ hasText: 'C. Submit application for' }).get_by_role('radio', name='Shifting of Residence')",
+        "alternatives": []
+      },
+      "correction_of_entries_radio": {
+        "primary": "locator('.box').filter({ hasText: 'C. Submit application for' }).get_by_role('radio', name='Correction of Entries in Existing Electoral Roll')",
+        "alternatives": []
+      },
+      "replacement_epic_radio": {
+        "primary": "locator('.box').filter({ hasText: 'C. Submit application for' }).get_by_role('radio', name='Issue of Replacement EPIC without correction')",
+        "alternatives": []
+      },
+      "marking_as_pwd_radio": {
+        "primary": "locator('.box').filter({ hasText: 'C. Submit application for' }).get_by_role('radio', name='Request for marking as Person with Disability')",
+        "alternatives": []
+      },
+      "correction_checkbox_name": {
+        "primary": "get_by_role('checkbox', name='Name', exact=True)",
+        "alternatives": []
+      },
+      "correction_checkbox_gender": {
+        "primary": "get_by_role('checkbox', name='Gender', exact=True)",
+        "alternatives": []
+      },
+      "correction_checkbox_dob_age": {
+        "primary": "get_by_role('checkbox', name='DoB/Age')",
+        "alternatives": []
+      },
+      "correction_checkbox_relation_type": {
+        "primary": "get_by_role('checkbox', name='Relation type')",
+        "alternatives": []
+      },
+      "correction_checkbox_relative_name": {
+        "primary": "get_by_role('checkbox', name=\"Relative's Name\")",
+        "alternatives": []
+      },
+      "correction_checkbox_address": {
+        "primary": "get_by_role('checkbox', name='Address', exact=True)",
+        "alternatives": []
+      },
+      "correction_checkbox_mobile_number": {
+        "primary": "get_by_role('checkbox', name='Mobile Number', exact=True)",
+        "alternatives": []
+      },
+      "correction_checkbox_photo": {
+        "primary": "get_by_role('checkbox', name='Photo', exact=True)",
+        "alternatives": []
+      },
+      "supporting_document_file": {
+        "primary": "locator('.box').filter({ hasText: 'C. Submit application for' }).locator('input[type=\"file\"]')",
+        "alternatives": []
+      },
+      "proof_type": {
+        "primary": "select[aria-label=\"Type of supporting document for {label}\"]",
+        "alternatives": []
+      },
+      "proof_file": {
+        "primary": "input[aria-label=\"Upload {label} Proof\"]",
+        "alternatives": []
+      },
+      "shift_house": {
+        "primary": "#house",
+        "alternatives": []
+      },
+      "shift_street": {
+        "primary": "#street",
+        "alternatives": []
+      },
+      "shift_town": {
+        "primary": "#townvillage",
+        "alternatives": []
+      },
+      "shift_post_office": {
+        "primary": "#postoffice",
+        "alternatives": []
+      },
+      "shift_pin": {
+        "primary": "#pincode",
+        "alternatives": []
+      },
+      "shift_tehsil": {
+        "primary": "#tehsil",
+        "alternatives": []
+      },
+      "shift_district": {
+        "primary": "#currentDistrictCd",
+        "alternatives": []
+      },
+      "shift_proof_type": {
+        "primary": "#addressproof",
+        "alternatives": []
+      },
+      "addr_house": {
+        "primary": "#houseC",
+        "alternatives": []
+      },
+      "addr_street": {
+        "primary": "#streetC",
+        "alternatives": []
+      },
+      "addr_town": {
+        "primary": "#townvillageC",
+        "alternatives": []
+      },
+      "addr_post_office": {
+        "primary": "#postofficeC",
+        "alternatives": []
+      },
+      "addr_pin": {
+        "primary": "#pincodeName",
+        "alternatives": []
+      },
+      "addr_tehsil": {
+        "primary": "#tehsilNameC",
+        "alternatives": []
+      },
+      "name_first": {
+        "primary": "#firstname",
+        "alternatives": []
+      },
+      "name_surname": {
+        "primary": "#lastname",
+        "alternatives": []
+      },
+      "relative_first": {
+        "primary": "#relFirstname",
+        "alternatives": []
+      },
+      "relative_surname": {
+        "primary": "#relSurname",
+        "alternatives": []
+      },
+      "shift_proof": {
+        "primary": "#photoUpload",
+        "alternatives": []
+      },
+      "replacement_lst": {
+        "primary": "input[name=\"replacementepicfor\"][value=\"LST\"]",
+        "alternatives": []
+      },
+      "replacement_drbcf": {
+        "primary": "input[name=\"replacementepicfor\"][value=\"DRBCF\"]",
+        "alternatives": []
+      },
+      "replacement_mtld": {
+        "primary": "input[name=\"replacementepicfor\"][value=\"MTLD\"]",
+        "alternatives": []
+      }
+    },
+    "navigation": {
+      "previous": "locator('.box').filter({ hasText: 'C. Submit application for' }).get_by_role('button', name='Previous')",
+      "next": "locator('.box').filter({ hasText: 'C. Submit application for' }).get_by_role('button', name='Next')"
+    }
+  },
+  "D": {
+    "title": "Declaration",
+    "fields": {
+      "date": {
+        "primary": "locator('.box').filter({ hasText: 'D. Declaration' }).get_by_label('Date', exact=True)",
+        "alternatives": []
+      },
+      "place": {
+        "primary": "locator('.box').filter({ hasText: 'D. Declaration' }).get_by_label('Place', exact=True)",
+        "alternatives": []
+      }
+    },
+    "navigation": {
+      "previous": "locator('.box').filter({ hasText: 'D. Declaration' }).get_by_role('button', name='Previous')",
+      "next": "locator('.box').filter({ hasText: 'D. Declaration' }).get_by_role('button', name='Next')"
+    }
+  },
+  "E": {
+    "title": "Submission",
+    "fields": {
+      "refresh_captcha": {
+        "primary": "get_by_label('refrsh captcha')",
+        "alternatives": [
+          "locator('[aria-label=\"refrsh captcha\"]')"
+        ]
+      },
+      "read_aloud_captcha": {
+        "primary": "get_by_label('Read aloud captcha')",
+        "alternatives": [
+          "locator('[aria-label=\"Read aloud captcha\"]')"
+        ]
+      },
+      "captcha_input": {
+        "primary": "#captcha",
+        "alternatives": [
+          "input[name=\"captcha\"]",
+          "get_by_placeholder('Enter Captcha')"
+        ]
+      },
+      "preview_and_submit": {
+        "primary": "get_by_role('button', name='Preview and Submit')",
+        "alternatives": [
+          "button.preview-btn"
+        ]
+      },
+      "cancel": {
+        "primary": "get_by_role('button', name='Cancel')",
+        "alternatives": [
+          "button.cancel-btn"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": null
+    }
+  },
+  "final": {
+    "title": "Final Submit on the preview page (UNVERIFIED selector: no real one was supplied)",
+    "fields": {
+      "submit": {
+        "primary": "get_by_role('button', name='Submit', exact=True)",
+        "alternatives": [
+          "get_by_role('button', name='Submit')"
+        ]
+      }
+    }
+  }
+}

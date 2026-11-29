@@ -1,0 +1,10 @@
+{% from "_macros.html" import field_row, privacy %}
+<h1>Please check everything is correct</h1>
+<p class="mute">Nothing has been sent yet. Take your time.</p>
+{% if problem %}<p class="error" role="alert">{{ problem }}</p>{% endif %}
+<div class="card">{% for f in fields %}{{ field_row(f, values, loop.index0) }}{% endfor %}</div>
+<p>A browser window will open on this computer and go to voters.eci.gov.in. You will see each field fill in, and you can type in that window yourself at any time.
+{% if form.submits %}After the portal's preview, nothing is submitted unless you type SUBMIT here.{% endif %}</p>
+<label class="row"><span>These details are correct. Use them on voters.eci.gov.in.</span><input type="checkbox" id="agree"></label>
+<button type="button" id="go" class="primary" disabled data-act="/api/start" data-body='{"confirmed":true}'>{{ "✓ Approve and open the portal" }}</button>
+{{ privacy() }}

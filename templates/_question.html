@@ -1,0 +1,31 @@
+{% set photo = field.kind == "photo" %}
+<p><strong>Question {{ idx + 1 }} of {{ fields|length }}</strong> · {{ form.title }}</p>
+<progress max="{{ fields|length }}" value="{{ idx + 1 }}"></progress>
+<div class="card">
+  <div class="badge">Saarthi asks</div>
+  <h1>{{ field.label }}</h1>
+  {% if field.hint %}<p class="mute">{{ field.hint }}</p>{% endif %}
+  {% if problem %}<p class="error" role="alert">{{ problem }}</p>{% endif %}
+  {% if field.kind in ("file", "photo") %}
+    <p class="mute">{{ "Front view of the full face, white background, a JPG. It is resized to passport size for you." if photo else "A photo (JPG or PNG) or a PDF. Photos are resized to fit under 2 MB for you; a PDF must already be under 2 MB." }}</p>
+    <label class="file">📷 Use camera<input class="sr" type="file" accept="image/*" capture="environment" data-upload></label>
+    <label class="file">📂 Choose file<input class="sr" type="file" accept="{{ '.jpg,.jpeg,.png' if photo else 'image/*,.pdf' }}" data-upload></label>
+    {% if values.get(field.id) %}<button type="button" class="primary" data-act="/api/nav" data-body='{"to":"next"}'>Keep {{ values[field.id] }}</button>{% endif %}
+  {% else %}
+  <form data-act="/api/answer">
+    {% set v = values.get(field.id, "") %}
+    {% if field.kind == "select" %}
+      <select name="value" aria-label="{{ field.label }}" autofocus><option value="">Choose…</option>
+        {% for val, name in field.options %}<option value="{{ val }}" {{ "selected" if v == val }}>{{ name }}</option>{% endfor %}</select>
+    {% elif field.kind == "multi" %}
+      {% for val, name in field.options %}<label class="row"><span>{{ name }}</span><input type="checkbox" name="value" value="{{ val }}" {{ "checked" if val in v.split(",") }}></label>{% endfor %}
+    {% else %}
+      <input name="value" type="{{ 'date' if field.kind == 'date' else 'text' }}" maxlength="200" autocomplete="off" spellcheck="false" autofocus
+             aria-label="{{ field.label }}" value="{{ v }}" {% if field.pattern %}pattern="{{ field.pattern }}" title="{{ field.hint }}"{% endif %}>
+    {% endif %}
+    <button class="primary">✓ Save and continue</button>
+  </form>
+  {% endif %}
+  {% if not field.required %}<button type="button" class="link" data-act="/api/answer" data-body='{"value":""}'>Skip</button>{% endif %}
+  {% if idx > 0 %}<button type="button" class="link" data-act="/api/nav" data-body='{"to":"back"}'>← Go back</button>{% endif %}
+</div>

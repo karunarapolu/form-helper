@@ -8,7 +8,6 @@ services:
       PORT: "8080"
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       PORTAL_MODE: ${PORTAL_MODE:-mock}
-      BROWSER_MODE: headless
       DATA_DIR: /data
       DATA_KEY: ${DATA_KEY:-}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}

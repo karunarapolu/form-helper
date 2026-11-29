@@ -1,0 +1,24 @@
+{% set title = {"starting": "Opening the browser…", "running": "Working on the portal…", "waiting": "Your turn", "done": "Done", "failed": "This did not finish", "cancelled": "Stopped"}[run.state] %}
+<div {% if not run.finished %}data-live{% endif %}>
+  <h1>{{ title }}</h1>
+  {% if run.prompt %}
+    {% set p = run.prompt %}
+    <div class="card"><h2>{{ p.text }}</h2>
+      {% if p.kind == "manual" %}
+        <button type="button" class="primary" data-act="/api/interact" data-body='{"value":"ok"}'>Continue</button>
+      {% else %}
+        <form data-act="/api/interact">
+          <input name="value" autocomplete="off" spellcheck="false" autofocus aria-label="{{ p.text }}" placeholder="{{ 'SUBMIT' if p.kind == 'confirm' else '' }}">
+          <button class="primary">{{ "Submit the application" if p.kind == "confirm" else "Send" }}</button>
+        </form>
+        {% if p.kind == "text" %}<button type="button" data-act="/api/interact" data-body='{"value":""}'>I did it in the browser myself</button>{% endif %}
+      {% endif %}
+      <p class="mute small">The portal is open in its own window. You can also type in it directly.</p>
+    </div>
+  {% elif run.state == "failed" %}<p class="error" role="alert">{{ run.error }}</p>
+  {% elif run.state == "done" %}
+    <div class="card"><h2>What the portal shows</h2><pre>{{ run.result }}</pre></div>
+    <p class="mute small">Note down any reference number now. Saarthi does not keep a copy.</p>
+  {% else %}<p class="mute">Watch the browser window. I will ask when I need you.</p>{% endif %}
+  <button type="button" class="{{ 'primary' if run.finished else 'link' }}" data-act="/api/reset">{{ "Start over" if run.finished else "Stop this run" }}</button>
+</div>

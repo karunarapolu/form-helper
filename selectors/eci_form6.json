@@ -1,0 +1,474 @@
+{
+  "A": {
+    "title": "Select State, District & Assembly/Parliamentary Constituency",
+    "fields": {
+      "state": {
+        "primary": "#stateCode",
+        "alternatives": [
+          "get_by_label('State', exact=True)"
+        ]
+      },
+      "district": {
+        "primary": "#districtCd",
+        "alternatives": [
+          "get_by_label('District', exact=True)"
+        ]
+      },
+      "assembly_constituency_radio": {
+        "primary": "#assemblyNoRadio",
+        "alternatives": [
+          "get_by_role('radio', name='No. & Name of Assembly Constituency')"
+        ]
+      },
+      "assembly_constituency_number": {
+        "primary": "input[name=\"assemblyNoText\"]",
+        "alternatives": [
+          "get_by_label('Enter AC Number')"
+        ]
+      },
+      "assembly_constituency_name": {
+        "primary": "select[name=\"assemblyNo\"]",
+        "alternatives": []
+      },
+      "parliamentary_constituency_radio": {
+        "primary": "#parliamentaryNo",
+        "alternatives": [
+          "get_by_role('radio', name='No. & Name of Parliamentary Constituency@')"
+        ]
+      },
+      "parliamentary_constituency_number": {
+        "primary": "input[name=\"pcNo\"]",
+        "alternatives": [
+          "get_by_label('Enter PC Number')"
+        ]
+      },
+      "parliamentary_constituency_name": {
+        "primary": "select[name=\"parliamentaryNo\"]",
+        "alternatives": []
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": "get_by_role('button', name='Move to Part B , Next')"
+    }
+  },
+  "B": {
+    "title": "Personal Details",
+    "fields": {
+      "first_and_middle_name": {
+        "primary": "#firstB",
+        "alternatives": [
+          "input[name=\"firstName\"]"
+        ]
+      },
+      "surname": {
+        "primary": "#fNameR",
+        "alternatives": [
+          "input[name=\"lastName\"]"
+        ]
+      },
+      "upload_photograph": {
+        "primary": "#upload-image",
+        "alternatives": [
+          "input[name=\"upload photo\"]"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": "get_by_role('button', name='Move to Part A , Previous')",
+      "next": "get_by_role('button', name='Move to Part C , Next')"
+    }
+  },
+  "C": {
+    "title": "Name and Surname of any one of the relatives",
+    "fields": {
+      "relative_type": {
+        "father": {
+          "primary": "input[name=\"relatives\"][value=\"FTHR\"]",
+          "alternatives": [
+            "get_by_role('radio', name='Father')"
+          ]
+        },
+        "mother": {
+          "primary": "input[name=\"relatives\"][value=\"MTHR\"]",
+          "alternatives": [
+            "get_by_role('radio', name='Mother')"
+          ]
+        },
+        "husband": {
+          "primary": "input[name=\"relatives\"][value=\"HSBN\"]",
+          "alternatives": [
+            "get_by_role('radio', name='Husband')"
+          ]
+        },
+        "wife": {
+          "primary": "input[name=\"relatives\"][value=\"WIFE\"]",
+          "alternatives": [
+            "get_by_role('radio', name='Wife')"
+          ]
+        },
+        "legal_guardian": {
+          "primary": "input[name=\"relatives\"][value=\"OTHR\"]",
+          "alternatives": [
+            "get_by_role('radio', name='Legal Guardian in case of orphan/Third Gender')"
+          ]
+        }
+      },
+      "relative_name": {
+        "primary": "#fNameSur",
+        "alternatives": [
+          "input[name=\"applicantRelativeName\"]"
+        ]
+      },
+      "relative_surname": {
+        "primary": "#fNameSurname",
+        "alternatives": [
+          "input[name=\"applicantRelativeSurname\"]"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": "get_by_role('button', name='Move to Part B , Previous')",
+      "next": "get_by_role('button', name='Move to Part D , Next')"
+    }
+  },
+  "D": {
+    "title": "Contact Details",
+    "fields": {
+      "mobile_owner_self": {
+        "primary": "input[type=\"checkbox\"][value=\"Self\"].first()",
+        "alternatives": []
+      },
+      "mobile_owner_relative": {
+        "primary": "input[type=\"checkbox\"][value=\"Relative\"].first()",
+        "alternatives": []
+      },
+      "mobile_number": {
+        "primary": "input[name=\"mobileNo\"]",
+        "alternatives": [
+          "get_by_label('Mobile Number')"
+        ]
+      },
+      "email_owner_self": {
+        "primary": "input[type=\"checkbox\"][value=\"Self\"].nth(1)",
+        "alternatives": []
+      },
+      "email_owner_relative": {
+        "primary": "input[type=\"checkbox\"][value=\"Relative\"].nth(1)",
+        "alternatives": []
+      },
+      "email_id": {
+        "primary": "#relativeEmail",
+        "alternatives": [
+          "input[name=\"relativeEmail\"]"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": "get_by_role('button', name='Move to Part C , Previous')",
+      "next": "get_by_role('button', name='Move to Part E , Next')"
+    }
+  },
+  "E": {
+    "title": "Aadhaar Details",
+    "fields": {
+      "aadhaar_number_checkbox": {
+        "primary": "input[type=\"checkbox\"][value=\"aadhaarnum\"]",
+        "alternatives": [
+          "get_by_label('Aadhaar Number', exact=True)"
+        ]
+      },
+      "no_aadhaar_checkbox": {
+        "primary": "input[type=\"checkbox\"][value=\"noaadhaarnum\"]",
+        "alternatives": []
+      },
+      "aadhaar_number_input": {
+        "primary": "#aadhaarNumber",
+        "alternatives": [
+          "input[name=\"aadhaarNumber\"]"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": "get_by_role('button', name='Move to Part D , Previous')",
+      "next": "get_by_role('button', name='Move to Part F , Next')"
+    }
+  },
+  "F": {
+    "title": "Gender",
+    "fields": {
+      "gender": {
+        "male": {
+          "primary": "input[name=\"gender\"][value=\"M\"]",
+          "alternatives": [
+            "get_by_role('radio', name='male')"
+          ]
+        },
+        "female": {
+          "primary": "input[name=\"gender\"][value=\"F\"]",
+          "alternatives": [
+            "get_by_role('radio', name='female')"
+          ]
+        },
+        "third_gender": {
+          "primary": "input[name=\"gender\"][value=\"T\"]",
+          "alternatives": [
+            "get_by_role('radio', name='third gender')"
+          ]
+        }
+      }
+    },
+    "navigation": {
+      "previous": "get_by_role('button', name='Move to Part E , Previous')",
+      "next": "get_by_role('button', name='Move to Part G , Next')"
+    }
+  },
+  "G": {
+    "title": "Date of Birth details",
+    "fields": {
+      "date_of_birth": {
+        "primary": "input[type=\"date\"][name=\"date\"]",
+        "alternatives": [
+          "get_by_label('Date of Birth')"
+        ]
+      },
+      "age_proof_document_radio": {
+        "primary": "get_by_role('radio', name='Document for proof of Date of Birth')",
+        "alternatives": []
+      },
+      "age_proof_document_select": {
+        "primary": "select[name=\"ageproof\"]",
+        "alternatives": []
+      },
+      "other_age_proof_radio": {
+        "primary": "get_by_role('radio', name='Any other Document for proof of Date of Birth (If no document is available) (Pl. Specify)')",
+        "alternatives": []
+      },
+      "other_age_proof_text": {
+        "primary": "locator('.box').filter({ hasText: 'G. Date of Birth details' }).locator('input[type=\"text\"]')",
+        "alternatives": []
+      },
+      "upload_age_proof": {
+        "primary": "#ageProof",
+        "alternatives": [
+          "locator('input[type=\"file\"]').nth(1)"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": "locator('.box').filter({ hasText: 'G. Date of Birth details' }).get_by_role('button', name='Previous')",
+      "next": "locator('.box').filter({ hasText: 'G. Date of Birth details' }).get_by_role('button', name='Next')"
+    }
+  },
+  "H": {
+    "title": "Present Address Details",
+    "fields": {
+      "house_building_apartment_no": {
+        "primary": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_label('House/Building/ Apartment No')",
+        "alternatives": []
+      },
+      "street_area_locality_mohalla_road": {
+        "primary": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_label('Street/Area/Locality/Mohalla/Road')",
+        "alternatives": []
+      },
+      "village_town": {
+        "primary": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_label('Village/Town')",
+        "alternatives": []
+      },
+      "post_office": {
+        "primary": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_label('Post Office')",
+        "alternatives": []
+      },
+      "pin_code": {
+        "primary": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_label('PIN Code')",
+        "alternatives": []
+      },
+      "tehsil_taluqa_mandal": {
+        "primary": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_label('Tehsil/Taluqa/Mandal')",
+        "alternatives": []
+      },
+      "district": {
+        "primary": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_label('District')",
+        "alternatives": []
+      },
+      "state_ut": {
+        "primary": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_label('State/UT')",
+        "alternatives": []
+      },
+      "address_proof_document_radio": {
+        "primary": "get_by_role('radio', name='Document for Proof of Residence')",
+        "alternatives": []
+      },
+      "address_proof_document_select": {
+        "primary": "select[name=\"currentAddressProofType\"]",
+        "alternatives": []
+      },
+      "other_address_proof_radio": {
+        "primary": "get_by_role('radio', name='Any other document for Proof of Residence (If no document is available) (Pl. Specify)')",
+        "alternatives": []
+      },
+      "other_address_proof_text": {
+        "primary": "locator('.box').filter({ hasText: 'H. Present Address Details' }).locator('input[type=\"text\"]').last()",
+        "alternatives": []
+      },
+      "upload_address_proof": {
+        "primary": "#currentAddressProof",
+        "alternatives": []
+      }
+    },
+    "navigation": {
+      "previous": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_role('button', name='Previous')",
+      "next": "locator('.box').filter({ hasText: 'H. Present Address Details' }).get_by_role('button', name='Next')"
+    }
+  },
+  "I": {
+    "title": "Category of Disability, if any (Optional)",
+    "fields": {
+      "locomotive": {
+        "primary": "get_by_role('checkbox', name='Locomotive')",
+        "alternatives": []
+      },
+      "visual": {
+        "primary": "get_by_role('checkbox', name='Visual')",
+        "alternatives": []
+      },
+      "deaf_and_dumb": {
+        "primary": "get_by_role('checkbox', name='Deaf & Dumb')",
+        "alternatives": []
+      },
+      "other_checkbox": {
+        "primary": "get_by_role('checkbox', name='Other')",
+        "alternatives": []
+      },
+      "other_disability_text": {
+        "primary": "get_by_placeholder('Other Disability')",
+        "alternatives": []
+      },
+      "percentage_of_disability": {
+        "primary": "get_by_label('Percentage of disability')",
+        "alternatives": []
+      },
+      "certificate_attached_yes": {
+        "primary": "locator('.box').filter({ hasText: 'I. Category of Disability' }).get_by_role('radio', name='Yes')",
+        "alternatives": []
+      },
+      "certificate_attached_no": {
+        "primary": "locator('.box').filter({ hasText: 'I. Category of Disability' }).get_by_role('radio', name='No')",
+        "alternatives": []
+      },
+      "upload_disability_certificate": {
+        "primary": "locator('.box').filter({ hasText: 'I. Category of Disability' }).locator('input[type=\"file\"]')",
+        "alternatives": []
+      }
+    },
+    "navigation": {
+      "previous": "locator('.box').filter({ hasText: 'I. Category of Disability' }).get_by_role('button', name='Previous')",
+      "next": "locator('.box').filter({ hasText: 'I. Category of Disability' }).get_by_role('button', name='Next')"
+    }
+  },
+  "J": {
+    "title": "Family Member Details",
+    "fields": {
+      "family_member_name": {
+        "primary": "get_by_label('Name of Family Member')",
+        "alternatives": []
+      },
+      "relationship_with_applicant": {
+        "primary": "get_by_label('Relationship with applicant')",
+        "alternatives": []
+      },
+      "epic_number": {
+        "primary": "get_by_label('His/Her EPIC Number')",
+        "alternatives": []
+      }
+    },
+    "navigation": {
+      "previous": "locator('.box').filter({ hasText: 'J. The details of my family member' }).get_by_role('button', name='Previous')",
+      "next": "locator('.box').filter({ hasText: 'J. The details of my family member' }).get_by_role('button', name='Next')"
+    }
+  },
+  "K": {
+    "title": "Declaration",
+    "fields": {
+      "birth_village_town": {
+        "primary": "locator('.box').filter({ hasText: 'K. Declaration' }).get_by_label('Village/Town')",
+        "alternatives": []
+      },
+      "birth_state_ut": {
+        "primary": "locator('.box').filter({ hasText: 'K. Declaration' }).get_by_label('State/UT')",
+        "alternatives": []
+      },
+      "birth_district": {
+        "primary": "locator('.box').filter({ hasText: 'K. Declaration' }).get_by_label('District')",
+        "alternatives": []
+      },
+      "resident_since_mm_yyyy": {
+        "primary": "get_by_placeholder('mm-yyyy')",
+        "alternatives": []
+      },
+      "age_proof_fallback_document": {
+        "primary": "locator('.box').filter({ hasText: 'K. Declaration' }).locator('input[type=\"text\"]').nth(1)",
+        "alternatives": []
+      },
+      "place": {
+        "primary": "get_by_label('Place', exact=True)",
+        "alternatives": []
+      },
+      "date": {
+        "primary": "get_by_label('Date', exact=True)",
+        "alternatives": []
+      }
+    },
+    "navigation": {
+      "previous": "locator('.box').filter({ hasText: 'K. Declaration' }).get_by_role('button', name='Previous')",
+      "next": "locator('.box').filter({ hasText: 'K. Declaration' }).get_by_role('button', name='Next')"
+    }
+  },
+  "L": {
+    "title": "Captcha & Form Actions",
+    "fields": {
+      "refresh_captcha": {
+        "primary": "get_by_label('refrsh captcha')",
+        "alternatives": [
+          "locator('[aria-label=\"refrsh captcha\"]')"
+        ]
+      },
+      "read_aloud_captcha": {
+        "primary": "get_by_label('Read aloud captcha')",
+        "alternatives": [
+          "locator('[aria-label=\"Read aloud captcha\"]')"
+        ]
+      },
+      "captcha_input": {
+        "primary": "#captcha",
+        "alternatives": [
+          "input[name=\"captcha\"]",
+          "get_by_placeholder('Enter Captcha')"
+        ]
+      },
+      "preview_and_submit": {
+        "primary": "get_by_role('button', name='Preview and Submit')",
+        "alternatives": []
+      },
+      "cancel": {
+        "primary": "get_by_role('button', name='Cancel')",
+        "alternatives": []
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": null
+    }
+  },
+  "final": {
+    "title": "Final Submit on the preview page (UNVERIFIED selector: no real one was supplied)",
+    "fields": {
+      "submit": {
+        "primary": "get_by_role('button', name='Submit', exact=True)",
+        "alternatives": [
+          "get_by_role('button', name='Submit')"
+        ]
+      }
+    }
+  }
+}

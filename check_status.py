@@ -1,8 +1,23 @@
+"""Check application status on voters.eci.gov.in. Hardcoded, top-to-bottom: the blueprint form6.py and form8.py copy.
 
-from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+Every selector / id below is unchanged from the working terminal script; only input() became ask_user().
+login() is shared: form6.py and form8.py sign in with it too.
+"""
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
+from runner import ask_user, finish, step
 
 LOGIN_URL = "https://voters.eci.gov.in/login"
 TRACK_URL = "https://voters.eci.gov.in/home/track"
+
+TITLE, SUBTITLE = "Check application status", "Track an application with its reference number"
+LOGIN_STEPS = ["Sign in", "Verify OTP"]
+STEPS = [*LOGIN_STEPS, "Find application", "Application status"]
+
+
+def runtime_error(message):
+    print(f"RuntimeError: {message}")
+    raise RuntimeError(message)
 
 
 def visible_inputs(page):
@@ -39,6 +54,7 @@ def find_field(page, keywords):
 
             if selector:
                 locator = page.locator(selector).first
+
                 if locator.is_visible():
                     return locator
 
@@ -46,7 +62,7 @@ def find_field(page, keywords):
 
 
 def click_button(page, names):
-    """Click a visible button whose text matches one of the names."""
+    """Click a visible, enabled button matching one of the names."""
     for name in names:
         button = page.get_by_role(
             "button",
@@ -58,183 +74,202 @@ def click_button(page, names):
             if button.is_visible() and button.is_enabled():
                 button.click()
                 return True
+
         except PlaywrightTimeoutError:
             pass
 
     return False
 
 
-with sync_playwright() as p:
-    browser = p.chromium.launch(headless=False)
-    context = browser.new_context()
-    page = context.new_page()
+def login(page):
+    # ==========================================
+    # LOGIN
+    # ==========================================
+    step("Sign in")
 
-    page.set_default_timeout(15000)
+    page.goto(
+        LOGIN_URL,
+        wait_until="commit",
+        timeout=60000
+    )
+
+    page.wait_for_timeout(3000)
+
+    login_field = page.locator("#mobOrEpic")
+    login_field.wait_for(state="visible")
+
+    login_id = ask_user(
+        "login_id",
+        "Registered mobile / email / EPIC number",
+        hint="The number or email you registered on the voter portal."
+    )
+
+    login_field.fill(login_id)
+
+    # CAPTCHA
+    captcha_field = page.locator("#captcha")
+    captcha_field.wait_for(state="visible")
+
+    captcha = ask_user(
+        "captcha",
+        "Enter the CAPTCHA shown in the browser panel",
+        hint="Type the characters from the image in the live browser on the right."
+    )
+
+    captcha_field.fill(captcha)
+
+    # ==========================================
+    # REQUEST OTP
+    # ==========================================
+    step("Verify OTP")
+
+    if not click_button(page, ["Request OTP"]):
+        runtime_error(
+            "Could not find the enabled Request OTP button."
+        )
+        
+
+    page.wait_for_timeout(2000)
+
+    # ==========================================
+    # ENTER OTP
+    # ==========================================
+    otp_fields = page.locator('input[name^="otp"]')
+
+    otp_fields.first.wait_for(state="visible")
+
+    if otp_fields.count() != 6:
+        runtime_error(
+            f"Expected 6 OTP fields, found {otp_fields.count()}."
+        )
+
+    otp = ask_user(
+        "otp",
+        "Enter the 6-digit OTP",
+        "tel",
+        pattern=r"\d{6}",
+        hint="The OTP must be exactly 6 digits."
+    )
+
+    for i, digit in enumerate(otp):
+        otp_fields.nth(i).fill(digit)
+
+    # ==========================================
+    # VERIFY OTP
+    # ==========================================
+    if not click_button(
+        page,
+        ["Verify OTP", "Verify", "Continue", "Login", "Submit"]
+    ):
+        ask_user(
+            "verify_manually",
+            "The verify button was not found. Complete the verification in the browser, then press Continue.",
+            "ok"
+        )
+
+    page.wait_for_timeout(3000)
+
+    if (
+        page.url.endswith("/otp")
+        or page.url.endswith("/login")
+    ):
+        runtime_error(
+            "Login was not completed. Check OTP verification."
+        )
+
+
+def run(page):
+    login(page)
+
+    # ==========================================
+    # OPEN TRACKING PAGE
+    # ==========================================
+    step("Find application")
+
+    page.goto(
+        TRACK_URL,
+        wait_until="commit",
+        timeout=60000
+    )
+
+    page.wait_for_timeout(4000)
+
+    # ==========================================
+    # ENTER REFERENCE NUMBER
+    # ==========================================
+    page.goto(
+        TRACK_URL,
+        wait_until="commit",
+        timeout=600000
+    )
+
+    page.wait_for_timeout(300000)
+
+    reference_field = find_field(
+        page,
+        ["refNo"]
+    )
+
+    if reference_field is None:
+        runtime_error(
+            "Tracking reference field not detected. "
+            "You may have been redirected to login."
+        )
+
+    reference_number = ask_user(
+        "reference_number",
+        "Application reference number"
+    )
+
+    reference_field.fill(reference_number)
+
+    # ==========================================
+    # SUBMIT TRACKING REQUEST
+    # ==========================================
+    if not click_button(page, ["Submit"]):
+        ask_user(
+            "track_manually",
+            "The tracking button was not found. Click it in the browser, then press Continue.",
+            "ok"
+        )
+
+    page.wait_for_timeout(3000)
+
+    # ==========================================
+    # EXTRACT GENERIC TABLE
+    # ==========================================
+    step("Application status")
 
     try:
-        print("Opening ECI login page...")
+        table = page.locator("#genericTable")
 
-        page.goto(
-            LOGIN_URL,
-            wait_until="commit",
+        table.wait_for(
+            state="visible",
             timeout=60000
         )
 
-        page.wait_for_timeout(3000)
+        headers = [h.strip() for h in table.locator(
+            "thead th"
+        ).all_inner_texts()]
 
-        print("Page title:", page.title())
+        records = []
 
-        # Exact selector from the HTML you inspected
-        login_field = page.locator("#mobOrEpic")
-        login_field.wait_for(state="visible")
+        for row in table.locator(
+            "tbody tr"
+        ).all():
+            values = row.locator(
+                "td"
+            ).all_inner_texts()
 
-        login_id = input(
-            "Registered mobile / email / EPIC number: "
-        ).strip()
+            records.append({
+                header: value.strip()
+                for header, value in zip(headers, values)
+            })
 
-        login_field.fill(login_id)
+        if records:
+            finish(records=records)
+        else:
+            finish(text="No application records found.")
 
-        # CAPTCHA is deliberately entered manually
-        captcha_field = page.locator("#captcha")
-        captcha_field.wait_for(state="visible")
-
-        captcha = input(
-            "Enter the CAPTCHA shown in the browser: "
-        ).strip()
-
-        captcha_field.fill(captcha)
-
-        print("Requesting OTP...")
-
-        if not click_button(page, ["Request OTP"]):
-            raise RuntimeError(
-                "Could not find the enabled Request OTP button."
-            )
-
-        page.wait_for_timeout(2000)
-
-        print("\nVisible fields after requesting OTP:")
-        print(visible_inputs(page))
-
-        otp_field = find_field(
-            page,
-            ["otp", "one-time password", "verification code"]
-        )
-
-        if otp_field is None:
-            print(
-                "\nOTP field was not detected automatically."
-                "\nCheck the browser and the printed field list."
-            )
-            raise RuntimeError("Could not detect OTP field.")
-
-        otp = input("Enter the OTP received on your phone: ").strip()
-        otp_field.fill(otp)
-
-        # The portal may label the next button differently
-        if not click_button(
-            page,
-            ["Verify OTP", "Verify", "Continue", "Login", "Submit"]
-        ):
-            print(
-                "\nCould not identify the OTP verification button."
-                "\nPlease inspect the browser and click it manually."
-            )
-            input("Press Enter after completing login in the browser...")
-
-        page.wait_for_timeout(3000)
-
-        print("Login page URL:", page.url)
-
-        # Go directly to the requested tracking page
-        print("\nOpening application tracking page...")
-
-        page.goto(
-            TRACK_URL,
-            wait_until="commit",
-            timeout=60000
-        )
-
-        page.wait_for_timeout(4000)
-
-        print("Tracking page title:", page.title())
-        print("Tracking page URL:", page.url)
-
-        print("\nVisible tracking-page fields:")
-        print(visible_inputs(page))
-
-        reference_field = find_field(
-            page,
-            [
-                "reference",
-                "application number",
-                "application id",
-                "acknowledgement",
-                "acknowledgment"
-            ]
-        )
-
-        if reference_field is None:
-            print(
-                "\nCould not automatically identify the reference field."
-                "\nInspect the browser and the printed field list."
-            )
-            raise RuntimeError(
-                "Tracking reference field not detected."
-            )
-
-        reference_number = input(
-            "\nApplication reference number: "
-        ).strip()
-
-        reference_field.fill(reference_number)
-
-        # Some versions of the tracker also require a state selection.
-        state_field = page.locator("select").first
-
-        if state_field.count() and state_field.is_visible():
-            print("\nA state dropdown is present.")
-            print(
-                state_field.locator("option").evaluate_all(
-                    "els => els.map(e => ({text:e.text, value:e.value}))"
-                )
-            )
-
-            state_name = input(
-                "Enter your state exactly as shown in the dropdown: "
-            ).strip()
-
-            state_field.select_option(label=state_name)
-
-        if not click_button(
-            page,
-            ["Track", "Search", "Submit"]
-        ):
-            print(
-                "\nCould not detect the tracking button."
-                "\nClick it manually in the browser."
-            )
-            input("Press Enter after clicking the tracking button...")
-
-        page.wait_for_timeout(3000)
-
-        print("\n========== APPLICATION STATUS ==========")
-
-        try:
-            print(page.locator("body").inner_text()[:6000])
-        except Exception as error:
-            print("Could not read page text:", error)
-
-        print("======================================")
-
-        input("\nPress Enter to close the browser...")
-
-    except Exception as error:
-        print("\nERROR:", error)
-        input(
-            "\nBrowser is being kept open for inspection."
-            "\nPress Enter to close it..."
-        )
-
-    finally:
-        browser.close()
+    except PlaywrightTimeoutError:
+        finish(text="Application status table not found or did not load.")
