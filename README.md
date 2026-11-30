@@ -25,7 +25,7 @@ docker compose up
 Run these to open the files in docker.
 
 ## Voice mode (home page) and typing mode
-`/` is the voice assistant: Saarthi asks what you want (Form 6, Form 8, application status), then asks each question aloud, listens, fills the portal,
+`/` is the public landing page. Choose **Use Saarthi** to open `/assistant`, the voice assistant: Saarthi asks what you want (Form 6, Form 8, application status), then asks each question aloud, listens, fills the portal,
 reads each section back before pressing its Next (say "change surname", or tap Change), shows a full summary and waits for you to press Submit.
 Captcha, OTP and file uploads use a box / file picker on the left. `/typing` is the original typing flow, unchanged. The right-hand live browser is the same in both.
 Set `SARVAM_API_KEY` in `.env` (see `.example.env`) and restart; without it the voice page says so and the typing flow keeps working.

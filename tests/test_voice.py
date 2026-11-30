@@ -225,8 +225,12 @@ class Routes(unittest.TestCase):
 
     def test_typing_routes_still_there(self):
         self.assertEqual(self.c.get("/typing").status_code, 200)
-        self.assertIn("/typing", self.c.get("/").get_data(as_text=True))
-        self.assertEqual(self.c.get("/workspace").status_code, 302)
+        landing = self.c.get("/").get_data(as_text=True)
+        self.assertIn("Making Digital Bharat accessible", landing)
+        self.assertIn('href="/assistant">Use Saarthi', landing)
+        assistant = self.c.get("/assistant")
+        self.assertEqual(assistant.status_code, 200)
+        self.assertEqual(self.c.get("/workspace").location, "/assistant")
 
     def test_greeting_and_routing(self):
         state = self.c.get("/api/voice/state?lang=hi").get_json()

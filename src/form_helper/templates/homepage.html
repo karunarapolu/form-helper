@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8faf7">
+  <meta name="description" content="Saarthi makes Indian government forms easier to understand and complete through voice, one step at a time.">
+  <title>Saarthi — Making Digital Bharat accessible through voice</title>
+  <style>
+    :root {
+      --ink: #14251f;
+      --muted: #66766f;
+      --green: #176b48;
+      --green-dark: #105238;
+      --green-soft: #e9f3ec;
+      --paper: #fbfcf9;
+      --line: #e5ebe5;
+      --gold: #e8b94f;
+      --navy: #102e4c;
+      --radius: 18px;
+      --shadow: 0 16px 45px rgba(24, 54, 39, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); background: var(--paper);
+      font: 15px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar {
+      height: 76px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(20,37,31,.07); background: rgba(251,252,249,.92);
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px;
+      color: white; background: var(--green); box-shadow: 0 5px 12px rgba(23,107,72,.2);
+    }
+    .brand-mark svg { width: 20px; height: 20px; }
+    .nav { display: flex; align-items: center; gap: 28px; color: #52635b; font-size: 13px; font-weight: 600; }
+    .nav a:hover { color: var(--green); }
+    .nav-cta, .btn {
+      display: inline-flex; justify-content: center; align-items: center; gap: 9px;
+      border: 0; border-radius: 9px; padding: 12px 18px; font-weight: 700; font-size: 13px;
+      cursor: pointer; transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .nav-cta, .btn-primary { color: white; background: var(--green); box-shadow: 0 7px 16px rgba(23,107,72,.15); }
+    .nav-cta:hover, .btn-primary:hover { background: var(--green-dark); transform: translateY(-2px); }
+    .btn-light { color: var(--ink); background: white; border: 1px solid var(--line); }
+    .btn-light:hover { border-color: #b8cbbd; transform: translateY(-2px); }
+    .hero { padding: 82px 0 62px; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1.04fr .96fr; align-items: center; gap: 62px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; color: var(--green);
+      font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .eyebrow:before { content: ""; width: 23px; height: 2px; background: var(--gold); }
+    h1 { margin: 19px 0 18px; max-width: 620px; font-size: clamp(42px, 5.1vw, 66px); line-height: 1.06; letter-spacing: -2.9px; font-weight: 800; }
+    h1 span { color: var(--green); }
+    .hero-copy { max-width: 510px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.8; }
+    .hero-actions { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; margin-top: 29px; }
+    .hero-note { display: flex; align-items: center; gap: 8px; color: #78857e; font-size: 11px; margin-top: 18px; }
+    .hero-note svg { color: var(--green); }
+    .hero-art {
+      min-height: 390px; position: relative; border-radius: 25px; overflow: hidden;
+      background: linear-gradient(145deg, #e8f1e8 0%, #d6e8dc 54%, #f4e9d1 100%);
+      box-shadow: var(--shadow);
+    }
+    .art-sun { position: absolute; width: 190px; height: 190px; border-radius: 50%; background: #f5d88d; right: 54px; top: 30px; opacity: .8; }
+    .art-window { position: absolute; top: 54px; left: 48px; width: 175px; height: 210px; border: 9px solid rgba(255,255,255,.78); border-radius: 10px; background: linear-gradient(135deg,#c5dfd1,#edf2dd); box-shadow: 0 8px 20px rgba(39,76,54,.08); }
+    .art-window:before, .art-window:after { content:""; position:absolute; background:rgba(255,255,255,.85); }
+    .art-window:before { width: 7px; height:100%; left:50%; top:0; }
+    .art-window:after { height:7px; width:100%; top:48%; left:0; }
+    .art-plant { position:absolute; bottom:64px; left:38px; width:68px; height:90px; }
+    .art-plant:before { content:""; position:absolute; bottom:0; left:15px; width:40px; height:42px; background:#b8784d; border-radius:5px 5px 13px 13px; }
+    .art-plant:after { content:""; position:absolute; width:62px; height:70px; bottom:31px; left:2px; background:radial-gradient(ellipse at 50% 100%,#397b54 0 25%,transparent 27%),radial-gradient(ellipse at 15% 45%,#5c9866 0 23%,transparent 25%),radial-gradient(ellipse at 85% 40%,#4e8b5b 0 23%,transparent 25%),radial-gradient(ellipse at 50% 15%,#6ba477 0 20%,transparent 22%); }
+    .art-desk { position:absolute; bottom:57px; right:0; width:82%; height:18px; background:#a97850; border-radius:8px 0 0 8px; box-shadow:0 8px 0 rgba(89,66,44,.08); }
+    .person { position:absolute; width:175px; height:245px; bottom:74px; right:93px; }
+    .person .hair { position:absolute; width:104px; height:120px; top:5px; left:38px; border-radius:52% 52% 35% 35%; background:#302b27; }
+    .person .face { position:absolute; width:76px; height:93px; top:33px; left:52px; border-radius:45% 45% 48% 48%; background:#b97855; z-index:2; }
+    .person .neck { position:absolute; width:32px; height:38px; top:111px; left:74px; background:#a9694b; z-index:1; }
+    .person .body { position:absolute; width:154px; height:113px; bottom:0; left:10px; border-radius:65px 65px 8px 8px; background:#39785a; z-index:3; }
+    .person .arm { position:absolute; width:28px; height:103px; bottom:4px; right:3px; background:#b97855; border-radius:18px; transform:rotate(-34deg); z-index:4; }
+    .person .laptop { position:absolute; width:115px; height:75px; bottom:4px; left:-36px; background:#e8ece8; border:7px solid #82958a; border-radius:8px 8px 2px 2px; transform:skewY(-7deg); z-index:5; }
+    .float-card {
+      position: absolute; right: 23px; top: 28px; padding: 13px 16px; border-radius: 13px;
+      background: rgba(255,255,255,.94); box-shadow: 0 10px 25px rgba(34,65,45,.1);
+      display: flex; gap: 10px; align-items: center; font-size: 11px; font-weight: 700;
+    }
+    .float-icon { width: 29px; height: 29px; display:grid; place-items:center; color:var(--green); background:var(--green-soft); border-radius:9px; }
+    .float-card small { display:block; color:var(--muted); font-size:9px; font-weight:500; }
+    .art-caption { position:absolute; left:24px; bottom:20px; color:#315b43; font-size:11px; font-weight:700; letter-spacing:.2px; }
+    .stats { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:25px 0; }
+    .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; }
+    .stat + .stat { border-left:1px solid var(--line); }
+    .stat strong { display:block; font-size:28px; line-height:1.2; letter-spacing:-1px; color:var(--green); }
+    .stat span { color:var(--muted); font-size:11px; }
+    section.content { padding:90px 0; }
+    .section-head { max-width:620px; margin-bottom:38px; }
+    .section-head h2 { margin:13px 0 10px; font-size:clamp(30px,3.4vw,43px); line-height:1.14; letter-spacing:-1.5px; }
+    .section-head p { color:var(--muted); margin:0; font-size:14px; }
+    .problem { display:grid; grid-template-columns:.9fr 1.1fr; gap:70px; align-items:center; }
+    .problem-quote { padding:28px 30px; border-left:3px solid var(--gold); background:#fff; border-radius:0 15px 15px 0; box-shadow:var(--shadow); }
+    .problem-quote p { margin:0; font-size:20px; line-height:1.55; font-weight:650; letter-spacing:-.4px; }
+    .problem-quote small { display:block; color:var(--muted); margin-top:14px; font-size:11px; }
+    .steps-section { background:#f0f5f0; }
+    .steps-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:15px; }
+    .step-card { background:#fff; padding:24px 20px; border-radius:15px; border:1px solid #e7eee7; min-height:220px; }
+    .step-num { color:#b18b35; font-size:11px; font-weight:800; letter-spacing:1px; }
+    .step-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:var(--green-soft); color:var(--green); margin:20px 0 16px; }
+    .step-icon svg { width:21px; height:21px; }
+    .step-card h3 { margin:0 0 7px; font-size:16px; }
+    .step-card p { margin:0; color:var(--muted); font-size:12px; line-height:1.7; }
+    .service-list { display:grid; gap:12px; max-width:800px; }
+    .service {
+      display:flex; align-items:center; gap:17px; padding:18px 20px; background:white;
+      border:1px solid var(--line); border-radius:13px; transition:transform .18s,border-color .18s;
+    }
+    .service:hover { transform:translateX(4px); border-color:#b9d1c0; }
+    .service-num { color:#b18b35; font-size:12px; font-weight:800; width:25px; }
+    .service-info { flex:1; }
+    .service-info strong { display:block; font-size:14px; }
+    .service-info span { color:var(--muted); font-size:11px; }
+    .service-arrow { color:var(--green); font-size:20px; }
+    .demo-band { background:#fff5df; padding:47px 0; }
+    .demo-inner { display:flex; align-items:center; justify-content:space-between; gap:25px; }
+    .demo-inner h2 { margin:0 0 6px; font-size:28px; letter-spacing:-1px; }
+    .demo-inner p { margin:0; color:#776d58; font-size:13px; }
+    .demo-actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .privacy { background:var(--navy); color:#fff; padding:76px 0 70px; }
+    .privacy .eyebrow { color:#a9d5b7; }
+    .privacy h2 { max-width:600px; margin:13px 0 12px; font-size:clamp(30px,3.6vw,44px); line-height:1.15; letter-spacing:-1.4px; }
+    .privacy-intro { max-width:560px; color:#c3d0dc; font-size:13px; margin:0 0 37px; }
+    .privacy-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+    .privacy-item { border-top:1px solid rgba(255,255,255,.24); padding-top:20px; }
+    .privacy-icon { color:#a9d5b7; margin-bottom:14px; }
+    .privacy-item h3 { font-size:14px; margin:0 0 7px; }
+    .privacy-item p { color:#b8c8d7; font-size:11px; line-height:1.8; margin:0; }
+    footer { padding:25px 0; background:#0c253d; color:#b9c9d7; font-size:11px; }
+    .footer-inner { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+    footer .brand { color:white; font-size:15px; }
+    footer .brand-mark { width:28px; height:28px; }
+    .footer-links { display:flex; gap:20px; }
+    .footer-links a:hover { color:white; }
+    @media (max-width:850px) {
+      .hero-grid { gap:32px; grid-template-columns:1fr  .9fr; }
+      .hero-art { min-height:330px; }
+      .person { transform:scale(.83); transform-origin:bottom right; right:45px; }
+      .art-window { transform:scale(.8); transform-origin:top left; }
+      .steps-grid { grid-template-columns:repeat(2,1fr); }
+      .problem { gap:30px; }
+    }
+    @media (max-width:650px) {
+      .wrap { width:min(100% - 34px, 520px); }
+      .topbar { height:64px; }
+      .nav a:not(.nav-cta) { display:none; }
+      .nav { gap:0; }
+      .nav-cta { padding:10px 13px; font-size:11px; }
+      .hero { padding:55px 0 38px; }
+      .hero-grid { grid-template-columns:1fr; gap:34px; }
+      h1 { font-size:47px; letter-spacing:-2.2px; }
+      .hero-copy { font-size:14px; }
+      .hero-art { min-height:300px; }
+      .person { right:52px; transform:scale(.8); }
+      .art-window { left:30px; }
+      .stats { padding:20px 0; }
+      .stat strong { font-size:23px; }
+      .stat span { font-size:9px; }
+      section.content { padding:65px 0; }
+      .problem { grid-template-columns:1fr; gap:25px; }
+      .problem-quote p { font-size:17px; }
+      .steps-grid { gap:10px; }
+      .step-card { min-height:210px; padding:18px 15px; }
+      .step-icon { margin:15px 0 12px; }
+      .service { padding:15px 13px; gap:10px; }
+      .demo-inner { align-items:flex-start; flex-direction:column; }
+      .demo-inner h2 { font-size:25px; }
+      .privacy { padding:62px 0; }
+      .privacy-grid { grid-template-columns:1fr; gap:24px; }
+      .privacy-item { padding-top:15px; }
+      .footer-inner { align-items:flex-start; flex-direction:column; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;width:min(1120px,calc(100% - 48px))">
+      <a class="brand" href="#" aria-label="Saarthi home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 7v5c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V7L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+        </span>Saarthi
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#services">Services</a>
+        <a href="#privacy">Privacy</a>
+        <a class="nav-cta" href="/assistant">Use Saarthi <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Making digital Bharat accessible</div>
+          <h1>Making Digital Bharat accessible <span>through voice.</span></h1>
+          <p class="hero-copy">Fill in real-world forms in English, Hindi or Telugu. Saarthi guides you one step at a time — and you stay in control every step.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/assistant">Use Saarthi <span aria-hidden="true">→</span></a>
+            <a class="btn btn-light" href="#demo">Try a demo <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4.5 7v5c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V7L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+            You speak. You review. You decide.
+          </div>
+        </div>
+        <div class="hero-art" role="img" aria-label="Illustration of a person using a laptop in a calm, welcoming space">
+          <div class="art-sun"></div><div class="art-window"></div><div class="art-plant"></div>
+          <div class="person"><div class="hair"></div><div class="face"></div><div class="neck"></div><div class="body"></div><div class="arm"></div><div class="laptop"></div></div>
+          <div class="art-desk"></div>
+          <div class="float-card"><span class="float-icon">✓</span><span>One step at a time<small>Clear guidance, in your language</small></span></div>
+          <div class="art-caption">A simpler way to access public services</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Saarthi at a glance">
+      <div class="wrap stats-grid">
+        <div class="stat"><strong>03</strong><span>Supported workflows</span></div>
+        <div class="stat"><strong>03</strong><span>Languages supported</span></div>
+        <div class="stat"><strong>0</strong><span>Answers saved to disk</span></div>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="wrap problem">
+        <div class="section-head" style="margin:0">
+          <div class="eyebrow">A small step, every day</div>
+          <h2>Getting help should not mean finding a middleman.</h2>
+          <p>When a form feels unfamiliar, people turn to someone else to fill it in. Saarthi makes the process easier to understand, one question at a time.</p>
+        </div>
+        <div class="problem-quote">
+          <p>“You should be able to understand what a form is asking — and decide what goes into it — without handing over control.”</p>
+          <small>That is the idea behind Saarthi.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="content steps-section" id="how-it-works">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">A guided process</div>
+          <h2>Speak. See. Confirm.</h2>
+          <p>The process stays visible, understandable and in your hands.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">01</div>
+            <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+            <h3>Talk or type</h3>
+            <p>Choose English, Hindi or Telugu. Speak naturally or type your answers when that is easier.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">02</div>
+            <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div>
+            <h3>See each step</h3>
+            <p>Follow along as Saarthi works through the government portal, section by section.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">03</div>
+            <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></div>
+            <h3>Confirm every answer</h3>
+            <p>Hear your answer read back. Correct it before Saarthi moves to the next step.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">04</div>
+            <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5 10 17l9-10"/><path d="M4 4h16v16H4z"/></svg></div>
+            <h3>Submit yourself</h3>
+            <p>Review the completed application. You remain in control of the final submission.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">What you can do</div>
+          <h2>A clearer start, for the forms that matter.</h2>
+          <p>Choose a task and Saarthi will guide you through the process.</p>
+        </div>
+        <div class="service-list">
+          <a class="service" href="/assistant">
+            <span class="service-num">01</span><span class="service-info"><strong>Check application status</strong><span>Track the progress of an existing voter application.</span></span><span class="service-arrow">↗</span>
+          </a>
+          <a class="service" href="/assistant">
+            <span class="service-num">02</span><span class="service-info"><strong>Form 6 · New voter application</strong><span>Get guided help with a new voter registration.</span></span><span class="service-arrow">↗</span>
+          </a>
+          <a class="service" href="/assistant">
+            <span class="service-num">03</span><span class="service-info"><strong>Form 8 · Correct or update details</strong><span>Request corrections or updates to your voter details.</span></span><span class="service-arrow">↗</span>
+          </a>
+        </div>
+        <div style="margin-top:24px"><a class="btn btn-primary" href="/assistant">Start with voice <span aria-hidden="true">→</span></a> <a class="btn btn-light" href="/typing">Continue by typing</a></div>
+      </div>
+    </section>
+
+    <section class="demo-band" id="demo">
+      <div class="wrap demo-inner">
+        <div><div class="eyebrow">See it in action</div><h2>A demo is on its way.</h2><p>Try the live voice assistant or explore the typing experience.</p></div>
+        <div class="demo-actions">
+          <a class="btn btn-primary" href="/assistant">Try a demo <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-light" href="/typing">Open typing mode</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy" id="privacy">
+      <div class="wrap">
+        <div class="eyebrow">Privacy by design</div>
+        <h2>Your details. Your confirmation. Your decision.</h2>
+        <p class="privacy-intro">Government forms can contain sensitive information. Saarthi is designed to keep the person completing the form in control.</p>
+        <div class="privacy-grid">
+          <article class="privacy-item">
+            <div class="privacy-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4.5 7v5c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V7L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
+            <h3>Not logged. Not saved to disk.</h3>
+            <p>Answers and run data stay in memory for the session. They are not written to local files or application logs.</p>
+          </article>
+          <article class="privacy-item">
+            <div class="privacy-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18M5 8v8M19 8v8M2 11v2M22 11v2"/></svg></div>
+            <h3>Voice is handled transparently.</h3>
+            <p>Speech is processed to understand your answers. Saarthi reads values back so you can check what it understood.</p>
+          </article>
+          <article class="privacy-item">
+            <div class="privacy-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4.5 7v5c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V7L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
+            <h3>You approve what gets entered.</h3>
+            <p>Review each answer and the final application. The portal is not submitted until you explicitly choose to submit.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="brand" href="#"><span class="brand-mark">S</span>Saarthi</a>
+      <span>Making public services easier to access, one step at a time.</span>
+      <div class="footer-links"><a href="#how-it-works">How it works</a><a href="#services">Services</a><a href="#privacy">Privacy</a></div>
+    </div>
+  </footer>
+</body>
+</html>

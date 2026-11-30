@@ -48,6 +48,11 @@ def current():
 
 
 @app.get("/")
+def landing():
+    return render_template("homepage.html")
+
+
+@app.get("/assistant")
 def voice_home():
     """The voice assistant: a left panel that talks, and the same live browser feed as the typing workspace."""
     return render_template("voice.html", view=VIEW, voice_ready=sarvam.enabled(), langs=voice.LANGS)
@@ -61,7 +66,7 @@ def home():
 
 @app.get("/workspace")
 def workspace():
-    return render_template("workspace.html", view=VIEW) if RUN else redirect("/")
+    return render_template("workspace.html", view=VIEW) if RUN else redirect("/assistant")
 
 
 def launch(key, spoken=False):
