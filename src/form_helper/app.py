@@ -7,14 +7,15 @@ Nothing the user types is written to disk or logged; everything lives in this pr
 import os
 import threading
 import time
+from pathlib import Path
 
 import requests
-from flask import Flask, Response, abort, jsonify, redirect, render_template, request
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory
 
-from . import check_status, files, form6, form8, sarvam, voice
+from . import check_status, demo, files, form6, form8, sarvam, voice
 from .runner import VIEW, Run
 
-FLOWS = {"form6": form6, "form8": form8, "status": check_status}
+FLOWS = {"form6": form6, "form8": form8, "status": check_status, "demo": demo}
 KEYS = {"Enter", "Backspace", "Tab", "Escape", "Delete", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"}
 
 app = Flask(__name__)
@@ -85,6 +86,25 @@ def launch(key, spoken=False):
 def start(key):
     launch(key)
     return jsonify(ok=True)
+
+
+# ---------------------------------------------------------------- demo: a practice portal served here, and a voice run that fills it
+@app.post("/api/demo")
+def start_demo():
+    """The homepage's Demo button: a voice run (the page then opens /assistant). A POST, so another website cannot start it."""
+    launch("demo", spoken=True)
+    return jsonify(ok=True)
+
+
+@app.get("/demo-portal")
+def demo_portal():
+    return send_from_directory(Path(__file__).with_name("demo"), "index.html")
+
+
+@app.post("/demo-portal/submit")
+def demo_submit():
+    error, confirmation = demo.check(request.form, request.files.get("proof"))
+    return (jsonify(error=error), 400) if error else jsonify(confirmation)
 
 
 @app.get("/api/state")

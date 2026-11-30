@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block head %}
+<style>
+  main { max-width: 920px; margin: 0 auto; padding: 72px 24px; }
+  h1 { font-size: 2.4rem; letter-spacing: -.02em; margin: 0 0 .25rem; }
+  .lead { font-size: 1.1rem; margin: 0 0 2.5rem; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .card { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px;
+          cursor: pointer; box-shadow: var(--shadow); transition: transform .15s ease, border-color .15s ease; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card b { display: block; font-size: 1.25rem; margin-bottom: .35rem; }
+  .card span { color: var(--muted); }
+  .card .go { display: inline-block; margin-top: 1.4rem; color: var(--accent); font-weight: 600; }
+  .banner { background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 24px; }
+  .banner a { color: var(--accent); font-weight: 600; }
+  #err { color: var(--bad); margin-top: 18px; min-height: 1.5em; }
+</style>
+{% endblock %}
+{% block body %}
+<main>
+  <h1>Saarthi</h1>
+  <p class="lead muted">Your co-pilot for the ECI Voter Portal. Pick a task, answer a few questions, and watch it happen live.</p>
+  {% if active %}<div class="banner">A task is already running. <a href="/workspace">Go back to it</a></div>{% endif %}
+  <div class="grid">
+    {% for c in cards %}
+    <button class="card" data-key="{{ c.key }}">
+      <b>{{ c.title }}</b><span>{{ c.subtitle }}</span><br><span class="go">Start &rarr;</span>
+    </button>
+    {% endfor %}
+  </div>
+  <div id="err"></div>
+</main>
+{% endblock %}
+{% block script %}
+<script>
+  document.querySelectorAll(".card").forEach(card => card.addEventListener("click", async () => {
+    document.querySelectorAll(".card").forEach(c => c.disabled = true);
+    const res = await post("/api/start/" + card.dataset.key);
+    if (res.ok) location.href = "/workspace";
+    else { document.getElementById("err").textContent = "Could not start. Please try again."; document.querySelectorAll(".card").forEach(c => c.disabled = false); }
+  }));
+</script>
+{% endblock %}

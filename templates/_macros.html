@@ -1,0 +1,18 @@
+{# One line of "Your Form": label, value (sensitive values masked, with a reveal button) and, in review, a Change button. #}
+{% macro field_row(f, values, i=None) %}
+{% set v = values.get(f.id) %}
+<div class="row">
+  <div><div class="mute small">{{ f.label }}</div>
+    <strong {% if f.kind == 'sensitive' and v %}data-full="{{ v }}"{% endif %}>{{ display(f, v) }}</strong></div>
+  <div class="acts">
+    {% if f.kind == 'sensitive' and v %}<button type="button" data-reveal data-mask="{{ v|mask }}">Tap to reveal</button>{% endif %}
+    {% if i is not none %}<button type="button" data-act="/api/nav" data-body='{{ {"to": "edit", "idx": i}|tojson }}'>Change</button>
+    {% elif not v %}<span class="badge warn">{{ "Needed" if f.required else "Optional" }}</span>
+    {% else %}<span class="badge">{{ "🔒 Masked" if f.kind == 'sensitive' else "✓ Filled" }}</span>{% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro privacy() %}
+<p class="center mute small">🔒 Saarthi saves nothing: your answers stay in memory and are gone when you finish or close it. Nothing starts until you approve.</p>
+{% endmacro %}

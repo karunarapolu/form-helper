@@ -1,0 +1,9 @@
+{% from "_macros.html" import field_row %}
+<div class="card">
+  <h2>Your Form</h2>
+  {% if not form %}<p class="mute">Choose a form on the left. Your answers appear here as you give them. Sensitive ones are masked.</p>
+  {% else %}
+    <div class="mute small">{{ fields|selectattr("id", "in", values.keys()|list)|list|length }} of {{ fields|length }} answered</div>
+    {% for f in fields %}{% if stage == "review" or loop.index0 <= idx or values.get(f.id) is not none %}{{ field_row(f, values) }}{% endif %}{% endfor %}
+  {% endif %}
+</div>

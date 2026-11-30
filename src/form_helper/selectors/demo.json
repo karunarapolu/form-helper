@@ -1,0 +1,145 @@
+{
+  "part_a": {
+    "title": "Part A · Your details",
+    "fields": {
+      "box": {
+        "primary": "#partA",
+        "alternatives": [
+          "locator('.box').filter({ hasText: 'A. Your details' })"
+        ]
+      },
+      "name": {
+        "primary": "#name",
+        "alternatives": [
+          "get_by_label('Full name')",
+          "input[name=\"name\"]"
+        ]
+      },
+      "email": {
+        "primary": "#email",
+        "alternatives": [
+          "get_by_label('Email')",
+          "input[name=\"email\"]"
+        ]
+      },
+      "aadhaar": {
+        "primary": "#aadhaar",
+        "alternatives": [
+          "get_by_label('Aadhaar number')",
+          "input[name=\"aadhaar\"]"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": {
+        "primary": "#nextA",
+        "alternatives": [
+          "locator('#partA').get_by_role('button', name='Next')"
+        ]
+      }
+    }
+  },
+  "part_b": {
+    "title": "Part B · Aadhaar correction",
+    "fields": {
+      "box": {
+        "primary": "#partB",
+        "alternatives": [
+          "locator('.box').filter({ hasText: 'B. Correct the name on Aadhaar' })"
+        ]
+      },
+      "new_name": {
+        "primary": "#newName",
+        "alternatives": [
+          "get_by_label('Name as it should appear on Aadhaar')",
+          "input[name=\"new_name\"]"
+        ]
+      },
+      "proof": {
+        "primary": "#proof",
+        "alternatives": [
+          "input[name=\"proof\"]",
+          "input[type=\"file\"]"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": {
+        "primary": "#nextB",
+        "alternatives": [
+          "locator('#partB').get_by_role('button', name='Next')"
+        ]
+      }
+    }
+  },
+  "part_c": {
+    "title": "Part C · Captcha",
+    "fields": {
+      "box": {
+        "primary": "#partC",
+        "alternatives": [
+          "locator('.box').filter({ hasText: 'C. Captcha' })"
+        ]
+      },
+      "captcha": {
+        "primary": "#captcha",
+        "alternatives": [
+          "get_by_label('Type the characters above')",
+          "input[name=\"captcha\"]"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": {
+        "primary": "#preview",
+        "alternatives": [
+          "get_by_role('button', name='Preview and Submit')"
+        ]
+      }
+    }
+  },
+  "review": {
+    "title": "Review & submit",
+    "fields": {
+      "box": {
+        "primary": "#review",
+        "alternatives": [
+          "locator('.box').filter({ hasText: 'Review' })"
+        ]
+      },
+      "error": {
+        "primary": "#error",
+        "alternatives": [
+          "get_by_role('alert')"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": {
+        "primary": "#submit",
+        "alternatives": [
+          "locator('#review').get_by_role('button', name='Submit')"
+        ]
+      }
+    }
+  },
+  "result": {
+    "title": "Confirmation",
+    "fields": {
+      "box": {
+        "primary": "#result",
+        "alternatives": [
+          "locator('.box').filter({ hasText: 'Application accepted' })"
+        ]
+      }
+    },
+    "navigation": {
+      "previous": null,
+      "next": null
+    }
+  }
+}

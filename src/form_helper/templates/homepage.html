@@ -129,6 +129,7 @@
     .demo-inner { display:flex; align-items:center; justify-content:space-between; gap:25px; }
     .demo-inner h2 { margin:0 0 6px; font-size:28px; letter-spacing:-1px; }
     .demo-inner p { margin:0; color:#776d58; font-size:13px; }
+    #demo-err { color:#b3261e; }
     .demo-actions { display:flex; gap:10px; flex-wrap:wrap; }
     .privacy { background:var(--navy); color:#fff; padding:76px 0 70px; }
     .privacy .eyebrow { color:#a9d5b7; }
@@ -212,7 +213,7 @@
           <p class="hero-copy">Fill in real-world forms in English, Hindi or Telugu. Saarthi guides you one step at a time — and you stay in control every step.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="/assistant">Use Saarthi <span aria-hidden="true">→</span></a>
-            <a class="btn btn-light" href="#demo">Try a demo <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-light" href="#demo">Try the demo <span aria-hidden="true">↗</span></a>
           </div>
           <div class="hero-note">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4.5 7v5c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V7L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
@@ -311,10 +312,11 @@
 
     <section class="demo-band" id="demo">
       <div class="wrap demo-inner">
-        <div><div class="eyebrow">See it in action</div><h2>A demo is on its way.</h2><p>Try the live voice assistant or explore the typing experience.</p></div>
+        <div><div class="eyebrow">See it in action</div><h2>Try the demo.</h2><p>Saarthi fills a practice form by voice, reads every answer back, and lets you correct it. Nothing real is touched.</p><p id="demo-err" role="alert"></p></div>
         <div class="demo-actions">
-          <a class="btn btn-primary" href="/assistant">Try a demo <span aria-hidden="true">↗</span></a>
-          <a class="btn btn-light" href="/typing">Open typing mode</a>
+          <button class="btn btn-primary" id="demo-start" type="button">Start the demo <span aria-hidden="true">↗</span></button>
+          <a class="btn btn-light" href="/demo-portal">Open the demo form</a>
+          <a class="btn btn-light" href="/typing">Demo by typing</a>
         </div>
       </div>
     </section>
@@ -352,5 +354,18 @@
       <div class="footer-links"><a href="#how-it-works">How it works</a><a href="#services">Services</a><a href="#privacy">Privacy</a></div>
     </div>
   </footer>
+<script>
+  document.getElementById("demo-start").onclick = async e => {
+    e.currentTarget.disabled = true;
+    try {
+      const res = await fetch("/api/demo", { method: "POST", headers: { "X-Saarthi": "1" } });
+      if (!res.ok) throw new Error();
+      location.href = "/assistant";
+    } catch {
+      document.getElementById("demo-err").textContent = "Could not start the demo. Please try again.";
+      e.currentTarget.disabled = false;
+    }
+  };
+</script>
 </body>
 </html>

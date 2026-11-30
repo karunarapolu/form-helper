@@ -1,0 +1,11 @@
+{% set icon = {"done": "✓", "active": "▶", "failed": "⚠", "pending": "○"} %}
+<div class="card">
+  <h2>Live progress</h2>
+  <p class="mute small">The portal is open in its own window on this computer. Each field below ticks off as it is filled.</p>
+  <ol class="steps">
+    {% for s in run.steps %}
+      <li class="{{ s.state }}">{{ icon[s.state] }} {{ s.title }}
+        {% if s.children %}<ul>{% for c in s.children %}<li class="{{ c.state }}">{{ icon[c.state] }} {{ c.label }}</li>{% endfor %}</ul>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</div>

@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% block title %}Saarthi · Voice{% endblock %}
+{% block head %}
+<style>
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header b { font-size: 1.05rem; } header .grow { flex: 1; }
+  select.pill { padding: .45rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(340px, 440px) 1fr; }
+  .left { overflow-y: auto; padding: 22px 22px 32px; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .right { padding: 18px; display: flex; flex-direction: column; min-width: 0; }
+  /* right panel: same rules as workspace.html */
+  .frame { position: relative; flex: 1; min-height: 0; background: #0f1014; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+           display: flex; align-items: center; justify-content: center; }
+  .frame img { max-width: 100%; max-height: 100%; display: block; cursor: pointer; outline: none; user-select: none; }
+  .frame img:focus { box-shadow: 0 0 0 2px var(--accent) inset; }
+  .frame .idle { color: #8b8f9a; padding: 24px; text-align: center; }
+  .tip { font-size: .85rem; margin: 10px 4px 0; }
+  /* left panel */
+  .bar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .5s ease; }
+  .stepname { font-weight: 600; min-height: 1.5em; }
+  .stage { text-align: center; padding: 26px 0 10px; }
+  .orb { --lvl: 0; width: 104px; height: 104px; border-radius: 50%; border: 0; cursor: pointer; background: var(--accent); color: #fff;
+         display: inline-grid; place-items: center; position: relative; box-shadow: 0 0 0 10px var(--accent-soft);
+         transform: scale(calc(1 + var(--lvl) * .22)); transition: transform .08s linear, background .2s; }
+  .orb:disabled { opacity: .4; cursor: default; }
+  .orb svg { width: 40px; height: 40px; }
+  .orb[data-mode=listening] { background: var(--ok); box-shadow: 0 0 0 10px #dff3e9; }
+  .orb[data-mode=listening]::after { content: ""; position: absolute; inset: -16px; border-radius: 50%; border: 2px solid var(--ok); animation: ring 1.4s ease-out infinite; }
+  .orb[data-mode=thinking] { background: #8a90a8; box-shadow: 0 0 0 10px #ececf2; }
+  .orb[data-mode=thinking]::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 3px solid transparent; border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  .orb[data-mode=working] { background: #8a90a8; box-shadow: 0 0 0 10px #ececf2; cursor: default; }
+  .orb .bars { display: none; gap: 5px; align-items: center; height: 40px; }
+  .orb .bars i { width: 6px; height: 12px; background: #fff; border-radius: 3px; animation: bar 0.9s ease-in-out infinite; }
+  .orb .bars i:nth-child(2) { animation-delay: .15s; } .orb .bars i:nth-child(3) { animation-delay: .3s; } .orb .bars i:nth-child(4) { animation-delay: .45s; }
+  .orb[data-mode=speaking] svg { display: none; } .orb[data-mode=speaking] .bars { display: flex; }
+  @keyframes ring { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bar { 0%, 100% { height: 10px; } 50% { height: 34px; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .status { margin-top: 22px; font-weight: 600; }
+  .said { font-size: 1.15rem; margin: .5rem 0 .2rem; min-height: 1.5em; }
+  .heard { font-size: .92rem; color: var(--muted); min-height: 1.3em; margin: 0; }
+  .notice { color: var(--bad); font-size: .92rem; min-height: 1.3em; margin: .3rem 0 0; }
+  .tools { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .tools .btn { font-size: .9rem; padding: .35rem .7rem; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+           animation: rise .25s ease; margin-top: 14px; text-align: left; }
+  .panel h2 { font-size: 1.1rem; margin: 0 0 .4rem; } .panel p { margin: .2rem 0 .8rem; }
+  .field { width: 100%; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .field:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .check { display: flex; gap: 10px; align-items: center; padding: 5px 0; }
+  .err { color: var(--bad); font-size: .92rem; min-height: 1.2em; margin-top: 6px; }
+  .good { color: var(--ok); } .bad { color: var(--bad); } .small { font-size: .85rem; }
+  .item { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .item:first-of-type { border-top: 0; } .item > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .item .n { color: var(--muted); width: 1.4em; }
+  .sec { margin: 14px 0 2px; font-weight: 600; font-size: .9rem; color: var(--accent); }
+  .rec { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .rec div { display: flex; gap: 12px; padding: 3px 0; } .rec dt { color: var(--muted); min-width: 40%; } .rec dd { margin: 0; font-weight: 500; }
+  pre.out { white-space: pre-wrap; font: inherit; background: #fafaf8; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 280px; overflow: auto; }
+  .foot { margin: auto 0 0; padding-top: 28px; text-align: center; font-size: .9rem; }
+  .foot a { color: var(--accent); }
+  .setup { background: #fdf3e3; border: 1px solid #ecd3a4; border-radius: 10px; padding: 12px 14px; margin-top: 12px; font-size: .92rem; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; grid-template-rows: auto 60vh; overflow-y: auto; } .left { border-right: 0; } }
+</style>
+{% endblock %}
+{% block body %}
+<header>
+  <b>Saarthi</b><span class="grow"></span>
+  <select id="lang" class="pill" aria-label="Language">
+    {% for code, name in (("en", "English"), ("hi", "हिन्दी"), ("te", "తెలుగు")) if code in langs %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+  </select>
+  <button class="btn ghost" id="mute" aria-pressed="false" title="Turn the voice off or on">🔊 Voice on</button>
+  <button class="btn" id="stop">Stop</button>
+</header>
+<div class="split">
+  <section class="left">
+    <div class="stepname" id="stepname"></div>
+    <div class="bar"><i id="fill"></i></div>
+    {% if not voice_ready %}
+    <div class="setup">Voice is not set up. Add <b>SARVAM_API_KEY</b> to the <code>.env</code> file and restart the app. The typing form below still works.</div>
+    {% endif %}
+    <div class="stage">
+      <button class="orb" id="orb" data-mode="idle" aria-label="Microphone" {{ "" if voice_ready else "disabled" }}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <div class="status" id="status" role="status" aria-live="polite">Tap to start</div>
+      <p class="said" id="said"></p>
+      <p class="heard" id="heard"></p>
+      <p class="notice" id="notice" role="alert"></p>
+      <div class="tools"><button class="btn ghost" id="replay">↻ Replay</button><button class="btn ghost" id="alt" hidden>⌨ Type instead</button></div>
+    </div>
+    <div id="main"></div>
+    <p class="foot muted">Prefer typing? <a href="/typing">Use the typing form &rarr;</a></p>
+  </section>
+  <section class="right">
+    <div class="frame"><img id="feed" alt="Live browser" tabindex="0" draggable="false" hidden><div class="idle" id="feedidle">The portal will appear here once you choose what to do.</div></div>
+    <div class="tip muted">Live browser. If a step needs it, click inside the picture and type.</div>
+  </section>
+</div>
+{% endblock %}
+{% block script %}
+<script>
+  const VIEW = {{ view|tojson }};
+  const READY = {{ voice_ready|tojson }};
+  const $ = id => document.getElementById(id);
+  const HEAD = { "X-Saarthi": "1" };
+  const LABEL = { idle: "Tap to talk", listening: "Listening… tap when you are done", thinking: "Understanding…",
+                  speaking: "Speaking… tap to interrupt", working: "Working in the browser…" };
+  // One object holds the whole turn-taking state. mode: idle | listening | thinking | speaking | working.
+  const S = { lang: "en", muted: false, started: false, busy: false, turn: null, st: null, mode: "idle", lastSay: "",
+              audio: null, skip: null, ttsCtl: null, hearCtl: null, finish: null, cancel: null, stream: null, ac: null, hadRun: false, shown: "", stepsKey: "" };
+
+  // ---------------------------------------------------------------- live feed (same behaviour as workspace.html)
+  const feed = $("feed");
+  feed.addEventListener("error", () => { if (S.hadRun) setTimeout(() => feed.src = "/video_feed?" + Date.now(), 1000); });
+  feed.addEventListener("click", e => {
+    const r = feed.getBoundingClientRect(); feed.focus();
+    post("/api/input", { kind: "click", x: (e.clientX - r.left) / r.width * VIEW.width, y: (e.clientY - r.top) / r.height * VIEW.height });
+  });
+  feed.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    if (e.key.length === 1) post("/api/input", { kind: "type", text: e.key });
+    else post("/api/input", { kind: "key", key: e.key });
+  });
+  let wheelAt = 0;
+  feed.addEventListener("wheel", e => { e.preventDefault(); if (Date.now() - wheelAt > 80) { wheelAt = Date.now(); post("/api/input", { kind: "wheel", dy: e.deltaY }); } }, { passive: false });
+
+  // ---------------------------------------------------------------- small helpers
+  function setMode(mode, text) { S.mode = mode; $("orb").dataset.mode = mode; $("status").textContent = text ?? (S.started || mode !== "idle" ? LABEL[mode] : "Tap to start"); }
+  const notice = msg => { $("notice").textContent = msg || ""; };
+  const caption = st => { const p = st.prompt; return !p ? st.say : p.type === "review" ? "Check your answers" : p.field === "confirm_submit" ? "Ready to submit?" : p.label; };
+  async function send(p, value, err) {
+    const res = await post("/api/answer", { seq: p.seq, value });
+    if (!res.ok) { err.textContent = (await res.json()).error || "Something went wrong."; return false; }
+    stopSpeaking(); if (S.cancel) S.cancel();   // a typed or tapped answer ends any talking or listening for this question
+    return true;
+  }
+
+  // ---------------------------------------------------------------- speaking (Sarvam text-to-speech)
+  async function speak(text, cap) {
+    if (cap != null) $("said").textContent = cap;
+    S.lastSay = text;
+    if (S.muted || !text) return;
+    setMode("speaking");
+    S.ttsCtl = new AbortController();
+    let url;
+    try {
+      const res = await fetch("/api/voice/say?lang=" + S.lang, { method: "POST", signal: S.ttsCtl.signal, body: JSON.stringify({ text }),
+                                                                  headers: { ...HEAD, "Content-Type": "application/json" } });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "audio failed");
+      url = URL.createObjectURL(await res.blob());
+    } catch (e) { if (e.name !== "AbortError") notice("I could not speak this (" + e.message + "). It is written on the screen."); return; }
+    const audio = S.audio = new Audio(url);
+    await new Promise(done => { S.skip = done; audio.onended = audio.onerror = done; audio.play().catch(done); });
+    S.audio = S.skip = null; URL.revokeObjectURL(url);
+  }
+  function stopSpeaking() { if (S.ttsCtl) S.ttsCtl.abort(); if (S.audio) S.audio.pause(); if (S.skip) S.skip(); }
+
+  // ---------------------------------------------------------------- listening: record until the person stops talking
+  async function record() {
+    S.stream = S.stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    S.ac = S.ac || new AudioContext();
+    if (S.ac.state === "suspended") await S.ac.resume();
+    const source = S.ac.createMediaStreamSource(S.stream), analyser = S.ac.createAnalyser(), samples = new Float32Array(1024);
+    analyser.fftSize = 1024; source.connect(analyser);
+    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(S.stream, type ? { mimeType: type } : {}), chunks = [];
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    return new Promise(resolve => {
+      let heard = false, floor = 0, last = 0, cancelled = false;
+      const t0 = performance.now();
+      const end = () => { clearInterval(timer); if (rec.state !== "inactive") rec.stop(); };
+      S.finish = end; S.cancel = () => { cancelled = true; end(); };
+      rec.onstop = () => {
+        source.disconnect(); $("orb").style.setProperty("--lvl", 0); S.finish = S.cancel = null;
+        resolve(cancelled || !heard ? null : new Blob(chunks, { type: rec.mimeType }));
+      };
+      rec.start();
+      const timer = setInterval(() => {
+        analyser.getFloatTimeDomainData(samples);
+        const rms = Math.sqrt(samples.reduce((a, x) => a + x * x, 0) / samples.length), now = performance.now() - t0;
+        $("orb").style.setProperty("--lvl", Math.min(1, rms * 8));   // the orb swells with your voice
+        if (now < 300) { floor = Math.max(floor, rms); return; }       // first 0.3 s measures the room noise
+        if (rms > Math.max(0.02, Math.min(0.03, floor * 2.5))) { heard = true; last = now; }
+        if ((!heard && now > 7000) || (heard && now - last > 1300) || now > 25000) end();   // silence ends the turn
+      }, 50);
+    });
+  }
+
+  // One spoken turn. -> "done" | "stop" | {retry: text to speak before listening again}
+  async function listenOnce(st) {
+    setMode("listening");
+    let blob;
+    try { blob = await record(); }
+    catch (e) { notice("I cannot use the microphone. Allow it in the browser's address bar, or use “Type instead”."); setMode("idle", "Microphone blocked"); return "stop"; }
+    if (!S.started || S.turn !== st.turn) return "stop";
+    if (!blob) { setMode("idle", "I did not hear anything. Tap the mic to speak."); return "stop"; }
+    setMode("thinking");
+    S.hearCtl = new AbortController();
+    let res;
+    try {
+      res = await fetch("/api/voice/hear?lang=" + S.lang, { method: "POST", body: blob, signal: S.hearCtl.signal,
+                                                             headers: { ...HEAD, "X-Seq": st.prompt ? st.prompt.seq : 0, "Content-Type": blob.type } });
+    } catch (e) {
+      if (e.name !== "AbortError") notice("Could not reach Saarthi. Is the app still running?");
+      setMode("idle", "Tap the mic to try again"); return "stop";
+    }
+    if (!res.ok) {
+      const msg = (await res.json().catch(() => ({}))).error;
+      if (res.status !== 409) notice(msg || "Voice did not work this time.");
+      setMode("idle", "Tap the mic to try again"); return "stop";
+    }
+    notice("");
+    const out = await res.json();
+    $("heard").textContent = out.heard ? "You said: “" + out.heard + "”" : "";
+    if (out.repeat) return { retry: S.lastSay };
+    if (out.started) { setMode("working"); await speak(out.say, out.say); setMode("working"); return "done"; }
+    if (out.ok) { setMode("working"); return "done"; }
+    $("said").textContent = out.say;
+    return { retry: out.say, progress: !!out.confirm };   // a read-back or a correction is progress, not a failed attempt
+  }
+
+  async function listenLoop(st) {
+    for (let n = 0; n < 8 && S.started && S.turn === st.turn; n++) {
+      const out = await listenOnce(st);
+      if (typeof out === "string") return;
+      if (out.progress) n = -1;   // keep looping until the value is confirmed
+      await speak(out.retry);
+    }
+    if (S.started && S.mode !== "idle") setMode("idle", "Tap the mic to try again");
+  }
+
+  // The conversation: say what this screen needs, then (for spoken questions) listen.
+  async function converse(st) {
+    S.busy = true; $("heard").textContent = ""; notice("");
+    try {
+      if (st.say) await speak(st.say, caption(st));
+      else $("said").textContent = caption(st);
+      if (st.listen && S.started && S.turn === st.turn) await listenLoop(st);
+      else if (S.mode === "speaking") setMode(st.turn === "work" ? "working" : "idle");
+    } finally { S.busy = false; }
+  }
+
+  // ---------------------------------------------------------------- left-panel cards
+  function altForm(p, err) {
+    const input = p.type === "select" ? h("select", { class: "field" }, h("option", { value: "" }, "Choose…"), p.options.map(o => h("option", { value: o }, o)))
+      : p.type === "multi" ? null : h("input", { class: "field", type: p.type === "date" ? "date" : "text", autocomplete: "off", value: p.default || "" });
+    const boxes = p.type === "multi" ? p.options.map(o => h("input", { type: "checkbox", value: o })) : [];
+    const value = () => p.type === "multi" ? boxes.filter(b => b.checked).map(b => b.value) : input.value;
+    return h("div", { class: "panel" }, input || p.options.map((o, i) => h("label", { class: "check" }, boxes[i], o)),
+      h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => send(p, value(), err) }, "Continue")), err);
+  }
+
+  function mainCard(st) {
+    const p = st.prompt, err = h("div", { class: "err" });
+    if (p) {
+      if (p.type === "review") {
+        return h("div", { class: "panel" }, h("h2", {}, p.label),
+          p.items.map(i => h("div", { class: "item" }, h("span", { class: "n" }, i.i + 1),
+            h("div", {}, h("div", { class: "muted small" }, i.label), h("b", {}, i.shown)),
+            i.edit ? h("button", { class: "btn ghost", onclick: () => send(p, String(i.i), err) }, "Change") : null)),
+          h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => send(p, "continue", err) }, "Continue")), err);
+      }
+      if (p.field === "confirm_submit") {
+        let last = null;
+        return h("div", { class: "panel" }, h("h2", {}, "Your application"),
+          p.items.length ? null : h("p", { class: "muted" }, "Check the portal's preview on the right."),
+          p.items.map(i => [i.section !== last && (last = i.section) ? h("div", { class: "sec" }, i.section) : null,
+            h("div", { class: "item" }, h("div", {}, h("div", { class: "muted small" }, i.label), h("b", {}, i.shown)))]),
+          h("p", { class: "muted small" }, "The portal's own preview is on the right. Nothing is sent until you press Submit."),
+          h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => send(p, "SUBMIT", err) }, "Submit application")), err);
+      }
+      if (st.manual) {
+        const input = h("input", { class: "field", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+                                   inputmode: p.field === "otp" ? "numeric" : null, onkeydown: e => { if (e.key === "Enter") send(p, input.value, err); } });
+        setTimeout(() => input.focus(), 50);
+        return h("div", { class: "panel" }, h("h2", {}, p.label), p.hint ? h("p", { class: "muted" }, p.hint) : null, input,
+          h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => send(p, input.value, err) }, "Continue")), err);
+      }
+      if (p.type === "file" || p.type === "photo") {
+        const input = h("input", { class: "field", type: "file", accept: p.type === "photo" ? "image/jpeg,image/png" : ".jpg,.jpeg,.png,.pdf" });
+        return h("div", { class: "panel" }, h("h2", {}, p.label), p.hint ? h("p", { class: "muted" }, p.hint) : null, input,
+          h("div", { class: "row" }, h("button", { class: "btn primary", onclick: async () => {
+            if (!input.files[0]) { err.textContent = "Please choose a file."; return; }
+            const res = await fetch("/api/upload", { method: "POST", body: input.files[0], headers: { ...HEAD, "X-Seq": p.seq, "Content-Type": "application/octet-stream" } });
+            if (!res.ok) err.textContent = (await res.json()).error || "Upload failed."; else { stopSpeaking(); if (S.cancel) S.cancel(); }
+          } }, "Upload"), p.optional ? h("button", { class: "btn ghost", onclick: () => send(p, null, err) }, "Skip") : null), err);
+      }
+      if (p.type === "ok") return h("div", { class: "panel" }, h("h2", {}, p.label),
+        h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => send(p, true, err) }, "Continue")), err);
+      const chips = p.type === "select" && p.options.length <= 8 ? h("div", { class: "opts" }, p.options.map(o => h("button", { class: "btn", onclick: () => send(p, o, err) }, o))) : null;
+      const skip = p.optional ? h("div", { class: "opts" }, h("button", { class: "btn ghost", onclick: () => send(p, null, err) }, "Skip")) : null;
+      return chips || skip ? h("div", {}, chips, skip, err) : null;
+    }
+    if (st.state === "done") {
+      const r = st.result || { records: [], text: "" };
+      return h("div", { class: "panel" }, h("h2", { class: "good" }, "Done"),
+        r.records.map(rec => h("dl", { class: "rec" }, Object.entries(rec).map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v))))),
+        r.text ? h("pre", { class: "out" }, r.text) : null,
+        h("div", { class: "row" }, h("button", { class: "btn primary", onclick: reset }, "Start another")));
+    }
+    if (st.state === "failed") return h("div", { class: "panel" }, h("h2", { class: "bad" }, "Something stopped"), h("p", {}, st.error),
+      h("p", { class: "muted" }, "The browser on the right is still open, so you can look at what happened."),
+      h("div", { class: "row" }, h("button", { class: "btn primary", onclick: reset }, "Start again")));
+    return null;
+  }
+
+  function render(st) {
+    const run = st.turn !== "route";
+    if (run && !S.hadRun) { feed.src = "/video_feed"; feed.hidden = false; $("feedidle").hidden = true; }
+    if (!run && S.hadRun) { feed.removeAttribute("src"); feed.hidden = true; $("feedidle").hidden = false; S.started = false; S.turn = null; setMode("idle", "Tap to start"); }
+    S.hadRun = run;
+    const key = JSON.stringify([st.steps, st.step]);
+    if (key !== S.stepsKey) {
+      S.stepsKey = key;
+      $("fill").style.width = Math.min(100, Math.max(0, st.step < 0 ? 0 : st.step) / Math.max(1, st.steps.length) * 100) + "%";
+      $("stepname").textContent = !st.steps.length ? "" : st.step >= st.steps.length ? "All steps complete"
+        : st.step < 0 ? "Opening the browser…" : `Step ${st.step + 1} of ${st.steps.length} · ${st.steps[st.step]}`;
+    }
+    const shown = st.turn + (st.manual ? "m" : "") + S.lang;
+    if (shown !== S.shown) {
+      S.shown = shown;
+      $("main").replaceChildren(...[mainCard(st)].filter(Boolean));
+      $("alt").hidden = !(st.listen && st.prompt && ["text", "tel", "date", "select", "multi"].includes(st.prompt.type) && st.prompt.type !== "review");
+      $("alt").onclick = () => { const box = $("main").querySelector(".alt"); if (box) return box.remove();
+        const err = h("div", { class: "err" }), form = altForm(st.prompt, err); form.classList.add("alt"); $("main").append(form); };
+      if (!S.started) $("said").textContent = st.say;
+    }
+    if (st.turn === "work" && !S.busy && S.started) setMode("working");
+  }
+
+  // ---------------------------------------------------------------- the loop
+  async function refresh() {
+    try {
+      const st = await (await fetch("/api/voice/state?lang=" + S.lang)).json();
+      S.st = st; render(st);
+      if (S.started && !S.busy && st.turn !== S.turn) { S.turn = st.turn; converse(st); }
+    } catch (e) { /* server restarting: try again */ }
+    setTimeout(refresh, 500);
+  }
+
+  async function reset() {
+    S.started = false; S.turn = null; stopSpeaking(); if (S.cancel) S.cancel(); if (S.hearCtl) S.hearCtl.abort();
+    await post("/api/stop"); S.shown = ""; $("said").textContent = ""; $("heard").textContent = ""; notice(""); setMode("idle", "Tap to start");
+  }
+
+  $("orb").onclick = async () => {
+    if (!READY) return;
+    if (!S.started) { S.started = true; S.turn = null; setMode("idle", "Starting…"); return; }   // the loop picks the turn up
+    if (S.mode === "speaking") return stopSpeaking();                                              // barge-in: converse() moves on to listening
+    if (S.mode === "listening") return S.finish && S.finish();
+    if (S.mode === "thinking") return S.hearCtl && S.hearCtl.abort();
+    if (S.mode === "idle" && S.st && S.st.listen && !S.busy) {                                     // try again after silence or an error
+      S.busy = true; S.turn = S.st.turn; notice("");
+      try { await listenLoop(S.st); } finally { S.busy = false; }
+    }
+  };
+  $("replay").onclick = () => { S.turn = null; if (S.mode === "speaking") stopSpeaking(); else if (S.mode === "listening") S.cancel && S.cancel(); else if (S.mode === "thinking" && S.hearCtl) S.hearCtl.abort(); };
+  $("mute").onclick = () => { S.muted = !S.muted; $("mute").textContent = S.muted ? "🔇 Voice off" : "🔊 Voice on"; $("mute").setAttribute("aria-pressed", S.muted); if (S.muted) stopSpeaking(); };
+  $("stop").onclick = reset;
+  $("lang").onchange = e => { S.lang = e.target.value; S.turn = null; stopSpeaking(); if (S.cancel) S.cancel(); };
+
+  refresh();
+</script>
+{% endblock %}

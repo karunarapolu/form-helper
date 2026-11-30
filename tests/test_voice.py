@@ -115,7 +115,7 @@ class Classification(unittest.TestCase):
         """A new ask_fill / ask_auto field must be put on one of the two lists in voice.py (unlisted = sensitive = local only)."""
         import re
         seen = {"login_id"}
-        for name in ("form6.py", "form8.py", "check_status.py"):
+        for name in ("form6.py", "form8.py", "check_status.py", "demo.py"):
             with open(Path(voice.__file__).with_name(name), encoding="utf-8") as f:
                 seen |= set(re.findall(r'ask_(?:fill|auto)\(.*?,\s*"(\w+)",\s*"', f.read(), re.S))
         self.assertGreater(len(seen), 40)  # the regex really found the flows' fields

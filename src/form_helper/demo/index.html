@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saarthi Demo Portal</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #14251f; background: #f4f7f3; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .note { margin: 0 0 20px; padding: 10px 14px; border-radius: 8px; background: #fff5df; font-size: .9rem; }
+  .box { margin-bottom: 16px; padding: 18px; border: 1px solid #d9e2d9; border-radius: 12px; background: #fff; }
+  .box[hidden] { display: none; }
+  h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  label { display: block; margin-top: 10px; font-weight: 600; font-size: .9rem; }
+  input { box-sizing: border-box; width: 100%; margin-top: 4px; padding: 9px 10px; border: 1px solid #b8cbbd; border-radius: 8px; font: inherit; }
+  button { margin-top: 16px; padding: 10px 18px; border: 0; border-radius: 8px; background: #176b48; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  #captchaText { display: inline-block; margin-top: 6px; padding: 6px 16px; border: 1px dashed #66766f; border-radius: 8px;
+                 font: 700 1.6rem/1.2 monospace; letter-spacing: .3em; background: repeating-linear-gradient(135deg, #fff 0 6px, #eef3ee 6px 12px); }
+  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+  dt { font-weight: 600; } dd { margin: 0; }
+  #error { color: #b3261e; min-height: 1.4em; margin: 10px 0 0; }
+  #result h2 { color: #176b48; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aadhaar name correction</h1>
+  <p class="note">Saarthi demo portal: a practice form on your own computer. It is not a government website, and nothing entered here is stored or sent anywhere.</p>
+
+  <form id="form" novalidate>
+    <section class="box" id="partA">
+      <h2>A. Your details</h2>
+      <label for="name">Full name</label>
+      <input id="name" name="name" autocomplete="off" required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="off" required>
+      <label for="aadhaar">Aadhaar number</label>
+      <input id="aadhaar" name="aadhaar" type="password" inputmode="numeric" autocomplete="off" pattern="\d{12}" required>
+      <button type="button" id="nextA">Next</button>
+    </section>
+
+    <section class="box" id="partB" hidden>
+      <h2>B. Correct the name on Aadhaar</h2>
+      <label for="newName">Name as it should appear on Aadhaar</label>
+      <input id="newName" name="new_name" autocomplete="off" required>
+      <label for="proof">Proof document (JPG, PNG or PDF)</label>
+      <input id="proof" name="proof" type="file" accept=".jpg,.jpeg,.png,.pdf" required>
+      <button type="button" id="nextB">Next</button>
+    </section>
+
+    <section class="box" id="partC" hidden>
+      <h2>C. Captcha</h2>
+      <div id="captchaText" role="img" aria-label="Captcha">7K3QX</div>
+      <label for="captcha">Type the characters above</label>
+      <input id="captcha" name="captcha" autocomplete="off" required>
+      <button type="button" id="preview">Preview and Submit</button>
+    </section>
+
+    <section class="box" id="review" hidden>
+      <h2>Review</h2>
+      <dl id="reviewList"></dl>
+      <button type="button" id="submit">Submit</button>
+      <p id="error" role="alert"></p>
+    </section>
+  </form>
+
+  <section class="box" id="result" hidden>
+    <h2>Application accepted (demo)</h2>
+    <p id="resultText"></p>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const valid = box => [...box.querySelectorAll("input")].every(i => i.reportValidity());  // the inputs' own required / pattern rules
+  const reveal = (from, to) => () => { if (valid($(from))) $(to).hidden = false; };
+  $("nextA").onclick = reveal("partA", "partB");
+  $("nextB").onclick = reveal("partB", "partC");
+
+  $("preview").onclick = () => {
+    if (!valid($("partC"))) return;
+    const rows = [["Name", $("name").value], ["Email", $("email").value], ["Aadhaar", "XXXX XXXX " + $("aadhaar").value.slice(-4)],
+                  ["New name", $("newName").value], ["Proof", $("proof").files[0].name]];
+    $("reviewList").replaceChildren(...rows.flatMap(([k, v]) => {
+      const dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = k; dd.textContent = v;
+      return [dt, dd];
+    }));
+    $("review").hidden = false;
+  };
+
+  $("submit").onclick = async () => {
+    $("error").textContent = "";
+    const res = await fetch("/demo-portal/submit", { method: "POST", headers: { "X-Saarthi": "1" }, body: new FormData($("form")) });
+    const out = await res.json();
+    if (!res.ok) { $("error").textContent = out.error; return; }
+    $("resultText").textContent = `Reference ${out.reference}. ${out.message}`;
+    $("form").hidden = true;
+    $("result").hidden = false;
+  };
+</script>
+</body>
+</html>

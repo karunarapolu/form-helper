@@ -1,0 +1,16 @@
+# break.md: failures found while building and verifying the Demo
+
+Each entry was written **before** its fix. Environment: Chromium 1.63 (Playwright), Flask 3.1.3, run as `xvfb-run -a python -m unittest ...`.
+Sarvam is stubbed in every test (no API key in the build sandbox).
+
+| # | Component / test | Symptom (as observed) | Root cause | Fix applied | Status |
+|---|---|---|---|---|---|
+| 1 | `tests.test_core` (5 tests: `Web.*`, e.g. `test_status_flow_to_review_and_masking`) | `AttributeError: 'NoneType' object has no attribute 'group'` in `setUp` (`re.search(r'name="csrf" content=...')` on `GET /`). 5 errors in `python -m unittest discover -s tests -t .` (35 tests ran) **before any demo code was added**. | Pre-existing. These tests exercise the older, unwired design (CSRF meta tag, `forms.py`); `GET /` is now `homepage.html`, which has no such tag. `context.md` Part A already records this. | **None, by design.** Not part of the Demo and fixing them means rewriting tests for a design the app no longer uses. The Demo tests do not depend on them. | Open (pre-existing, unchanged: still 5 errors) |
+| 2 | `tests.test_demo.Browser.test_every_selector_in_demo_json_matches_the_portal` | `AssertionError: 0 not greater than or equal to 1 : part_b.next: locator('#partB').get_by_role('button', name='Next')`. A scan of all specs found 4 misses: `part_b.next`, `part_c.next` (`get_by_role('button', name='Preview and Submit')`), `review.error` (`get_by_role('alert')`), `review.next` (`locator('#review').get_by_role('button', name='Submit')`). All 4 are role-based *alternatives*; every primary matched. | Playwright's `get_by_role` ignores elements that are `hidden`. The portal reveals sections B, C and the review one at a time, and the test looked every spec up on the freshly loaded page, where those sections are still hidden. The flow itself is not affected: `demo.py` looks a button up only after its section is showing (checked by the end-to-end test, which passed). | Test now un-hides the sections before checking, so every primary and alternative is checked against the full DOM. Selectors unchanged. | Fixed, see "Verification" |
+
+## Other things checked that did **not** fail
+* `xvfb-run -a python -m unittest discover -s tests -t .`: 42 tests, only the 5 pre-existing `test_core` errors (entry 1). All 7 `tests.test_demo` tests and the 23 `tests.test_voice` tests pass (`demo.py` was added to the field-classification test there).
+* End to end in real headed Chromium, Sarvam stubbed (`test_voice_demo_end_to_end`): voice run -> name captured, "no, it is Priya Sharma" -> model called once (non-sensitive), "yes" -> model not called -> email -> Aadhaar corrected locally ("third digit is five"), model call count unchanged -> section review -> new name -> proof upload -> review -> captcha -> `SUBMIT` -> portal returns `DEMO-0001`, Aadhaar masked as `XXXX XXXX 9012`. Nothing sensitive on stdout.
+* Homepage "Start the demo" button in a browser: `POST /api/demo` -> `/assistant`, voice run `demo`, first question "Full name", no JS errors.
+* Wrong captcha: the portal says "The captcha does not match."; `demo.py` shows that text in a Continue prompt and submits again (checked by hand: it asks again if nothing is fixed). Not an automated test.
+* Not verified: real Sarvam calls (no key), a real microphone, Hindi/Telugu.

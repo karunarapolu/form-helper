@@ -43,6 +43,7 @@ Languages: English, Hindi, Telugu (pick in the header). Tests that need no key a
 | `src/form_helper/voice.py` | Voice logic, no Flask/browser: spoken phrases (en/hi/te), routing, turning a transcript into a field value, what to say for each prompt. |
 | `src/form_helper/sarvam.py` | Sarvam AI speech-to-text, text-to-speech, translate; reads `.env` from the project root. `python sarvam.py` checks your key. |
 | `src/form_helper/templates/voice.html` | The voice page (home). `home.html` + `workspace.html` are the typing flow at `/typing`. |
+| `src/form_helper/demo.py`, `demo/index.html`, `selectors/demo.json` | The Demo: a practice form served at `/demo-portal` and the flow that fills it (same confirm/correct loop). Start it from the homepage's **Start the demo**. |
 | `src/form_helper/files.py` | Pillow resizing: photo to 413x531 px JPG, proofs to JPG under 2 MB, PDFs checked for 2 MB. All in memory. |
 | `src/form_helper/selectors/eci_form6.json`, `eci_form8.json` | The portal selectors (primary + alternatives per field). |
 | `src/form_helper/templates/` | `base.html` (layout, CSS, JS), `_chooser`, `_question`, `_review`, `_run`, `_side_form`, `_side_progress`, `_macros`. |
@@ -62,3 +63,6 @@ The browser window uses a fresh private profile. The text the portal shows at th
 Every typed-in value and choice is read back ("I heard ... Is that correct?"). Say yes (also haan, sahi hai, avunu) to accept it.
 Say no, optionally with the fix ("no, the last digit is 5"). Aadhaar, EPIC and login-ID fixes use local regex only; other fields are
 fixed by the Sarvam chat model, and only after a "no". Which fields are which: `SENSITIVE_FIELDS` / `NON_SENSITIVE_FIELDS` at the top of `src/form_helper/voice.py`.
+
+## Demo
+Homepage -> **Start the demo** opens the voice assistant already on a practice form (`/demo-portal`, served by this app; no real portal is touched). Typing: `/typing` -> Demo. Test: `xvfb-run -a python -m unittest tests.test_demo -v`. Failures found while building it: `break.md`.
