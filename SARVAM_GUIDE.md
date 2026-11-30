@@ -1,6 +1,6 @@
 # Connecting Sarvam AI (your side)
 
-The code is already integrated (`sarvam.py`). You supply a key, test it, and restart.
+The code is already integrated (`src/form_helper/sarvam.py`). You supply a key, test it, and restart.
 It has been tested only against a local stand-in, not the real service.
 
 ## 1. Get a key
@@ -49,7 +49,7 @@ It never listens for Aadhaar, PAN, EPIC, bank details, OTP, CAPTCHA, consent or 
 | Understand | | rules first; model only if unclear | `/v1/chat/completions` |
 | Speak | plays audio | `GET /api/say/<n>` | `/text-to-speech` (`bulbul:v3`) |
 
-To change provider, replace `transcribe`, `speak` and `extract` in `sarvam.py`.
+To change provider, replace `transcribe`, `speak` and `extract` in `src/form_helper/sarvam.py`.
 
 ## Settings
 

@@ -5,7 +5,7 @@ login() is shared: form6.py and form8.py sign in with it too.
 """
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from runner import ask_user, finish, step
+from .runner import ask_user, finish, step
 
 LOGIN_URL = "https://voters.eci.gov.in/login"
 TRACK_URL = "https://voters.eci.gov.in/home/track"

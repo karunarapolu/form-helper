@@ -5,10 +5,7 @@ import unittest
 
 from PIL import Image
 
-import app
-import files
-import forms
-import locators
+from form_helper import app, files, forms, locators
 
 
 def sample(key):
@@ -166,7 +163,7 @@ class Runner(unittest.TestCase):
         import threading
         import time
 
-        import runner
+        from form_helper import runner
         try:
             pw = sync_playwright().start()
             browser = pw.chromium.launch()

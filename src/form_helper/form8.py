@@ -7,8 +7,8 @@ from datetime import date
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from check_status import LOGIN_STEPS, login
-from runner import (ask_auto, ask_fill, ask_select, ask_upload, ask_user, finish, next_part, step)
+from .check_status import LOGIN_STEPS, login
+from .runner import (ask_auto, ask_fill, ask_select, ask_upload, ask_user, finish, next_part, step)
 
 URL = "https://voters.eci.gov.in/form8"
 TITLE, SUBTITLE = "Form 8", "Correction of entries / shifting of residence"

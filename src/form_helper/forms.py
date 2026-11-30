@@ -14,7 +14,7 @@ Plan    plan(values) -> [(section_id, [action, ...])]; the selector for an actio
 import re
 from datetime import date
 
-from locators import load
+from .locators import load
 
 PATTERNS = {"mobile": r"[6-9]\d{9}", "pin": r"\d{6}", "epic": r"[A-Za-z]{3}\d{7}", "aadhaar": r"\d{12}", "month": r"(0[1-9]|1[0-2])-\d{4}"}
 

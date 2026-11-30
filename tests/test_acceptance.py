@@ -1,4 +1,4 @@
-"""End-to-end acceptance tests against the practice portal. Run: python test_acceptance.py
+"""End-to-end acceptance tests against the practice portal. Run: python -m tests.test_acceptance
 Needs the requirements installed and a Chromium for Playwright. Uses no network and no real data."""
 import base64
 import glob
@@ -22,7 +22,7 @@ os.environ.update(PORT=str(PORT), PORTAL_MODE="mock", DEMO_AUTH_BYPASS="1", MOCK
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 from werkzeug.serving import make_server  # noqa: E402
 
-import app as copilot  # noqa: E402
+from form_helper import app as copilot  # noqa: E402
 
 BASE = f"http://localhost:{PORT}"
 SHOTS = os.environ.get("SHOTS")

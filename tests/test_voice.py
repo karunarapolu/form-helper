@@ -1,12 +1,11 @@
-"""Voice checks, no browser and no Sarvam key needed:  python -m unittest test_voice -v"""
+"""Voice checks, no browser and no Sarvam key needed:  python -m tests.test_voice -v"""
 import threading
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
-import app
-import runner
-import voice
+from form_helper import app, runner, voice
 
 
 def prompt(**kw):
@@ -117,7 +116,7 @@ class Classification(unittest.TestCase):
         import re
         seen = {"login_id"}
         for name in ("form6.py", "form8.py", "check_status.py"):
-            with open(name, encoding="utf-8") as f:
+            with open(Path(voice.__file__).with_name(name), encoding="utf-8") as f:
                 seen |= set(re.findall(r'ask_(?:fill|auto)\(.*?,\s*"(\w+)",\s*"', f.read(), re.S))
         self.assertGreater(len(seen), 40)  # the regex really found the flows' fields
         self.assertEqual(seen - voice.SENSITIVE_FIELDS - voice.NON_SENSITIVE_FIELDS, set())

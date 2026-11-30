@@ -1,8 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-/* Rebuild: npx tailwindcss@3.4.17 -i ui.css --content "templates/index.html" --minify
-   then paste the output between the TW markers in templates/index.html */
+/* Rebuild: npx tailwindcss@3.4.17 -i src/form_helper/ui.css --content "src/form_helper/templates/index.html" --minify
+   then paste the output between the TW markers in src/form_helper/templates/index.html */
 @layer base {
   body { @apply bg-[#faf8f4] text-neutral-900 text-lg leading-relaxed; }
   h1, h2, h3 { font-family: Georgia, "Noto Serif", "Times New Roman", serif; }

@@ -10,7 +10,7 @@ from datetime import date, datetime
 
 import requests
 
-import sarvam
+from . import sarvam
 
 LANGS = tuple(sarvam.LANGS)  # en, hi, te
 MANUAL = ("captcha", "otp")  # answered in a box on screen, never by voice (they are read from the live browser / the SMS)
